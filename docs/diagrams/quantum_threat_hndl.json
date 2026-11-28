@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Quantum Computing Threat Model & Harvest Now Decrypt Later (HNDL)",
+    "subtitle": "How quantum adversaries wiretap classical telemetry and how Hybrid PQC (ML-KEM) defeats retroactive decryption",
+    "output": "docs/diagrams/quantum_threat_hndl.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "robot_telemetry", "type": "frontend", "label": "Humanoid Telemetry Feed", "sublabel": "LiDAR, Joint Angles, Video, Coordinates", "pos": [60, 120], "size": [220, 60], "tag": "Sensitive Data" },
+    { "id": "classical_tls", "type": "backend", "label": "Classical TLS 1.3", "sublabel": "X25519 (ECDH) Key Exchange", "pos": [330, 120], "size": [200, 60], "tag": "Vulnerable to Shor" },
+    { "id": "hndl_lake", "type": "database", "label": "Adversary Harvest Lake", "sublabel": "Intercepts & Archives Ciphertext", "pos": [580, 120], "size": [210, 60], "tag": "Stored for Years" },
+    { "id": "quantum_adversary", "type": "security", "label": "Cryptanalytic Quantum Computer", "sublabel": "Shor's Algorithm on Q-Day (CRQC)", "pos": [840, 120], "size": [220, 60], "tag": "CRQC Attack" },
+    { "id": "classical_compromised", "type": "external", "label": "Exposed Robot Intelligence", "sublabel": "TOTAL COMPROMISE: Telemetry Decrypted", "pos": [840, 260], "size": [220, 60], "tag": "CONFIDENTIALITY LOST" },
+
+    { "id": "pqc_robot", "type": "frontend", "label": "Hardened Humanoid Client", "sublabel": "Hybrid Post-Quantum TLS 1.3 Engine", "pos": [60, 420], "size": [220, 60], "tag": "Quantum-Ready" },
+    { "id": "hybrid_kem", "type": "backend", "label": "Hybrid Key Encapsulation", "sublabel": "X25519 (ECDH) + ML-KEM-768 (Kyber)", "pos": [330, 420], "size": [200, 60], "tag": "NIST FIPS 203" },
+    { "id": "cloud_gateway", "type": "cloud", "label": "Cloud Command Center", "sublabel": "Dual-Key Derivation HKDF(K1 || K2)", "pos": [580, 420], "size": [210, 60], "tag": "Secure Transit" },
+    { "id": "quantum_proof_defense", "type": "security", "label": "Quantum-Proof Telemetry", "sublabel": "Lattice Hardness Unbroken -> SAFE", "pos": [840, 420], "size": [220, 60], "tag": "DEFENDED FOREVER" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Vulnerable Classical Architecture: Harvest Now, Decrypt Later (HNDL)", "wraps": ["robot_telemetry", "classical_tls", "hndl_lake", "quantum_adversary", "classical_compromised"] },
+    { "kind": "security-group", "label": "Post-Quantum Hybrid Cryptographic Architecture (Platform Defense)", "wraps": ["pqc_robot", "hybrid_kem", "cloud_gateway", "quantum_proof_defense"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "robot_telemetry", "to": "classical_tls", "label": "Stream real-time sensor packets" },
+    { "id": "c2", "from": "classical_tls", "to": "hndl_lake", "label": "Wiretapped by eavesdropper", "variant": "dashed" },
+    { "id": "c3", "from": "hndl_lake", "to": "quantum_adversary", "label": "Feed historical ciphertexts", "variant": "security" },
+    { "id": "c4", "from": "quantum_adversary", "to": "classical_compromised", "label": "Shor solves discrete log in minutes", "variant": "security" },
+
+    { "id": "c5", "from": "pqc_robot", "to": "hybrid_kem", "label": "Initiate Hybrid KEM negotiation" },
+    { "id": "c6", "from": "hybrid_kem", "to": "cloud_gateway", "label": "Derive dual-secret master key", "variant": "emphasis" },
+    { "id": "c7", "from": "hndl_lake", "to": "quantum_proof_defense", "label": "Harvested hybrid stream", "variant": "dashed" },
+    { "id": "c8", "from": "quantum_adversary", "to": "quantum_proof_defense", "label": "Shor fails on Module-LWE lattice problem", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "HNDL Threat Mechanics",
+      "items": [
+        "Adversaries do not need a quantum computer today; they silently collect and store encrypted streams",
+        "Once a Cryptanalytically Relevant Quantum Computer (CRQC) exists, classical ECDH keys are broken retroactively",
+        "High-assurance robotics teleoperation and sovereign infrastructure data are permanently compromised"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Hybrid PQC Safeguard",
+      "items": [
+        "FIPS 203 ML-KEM-768 provides 128-bit quantum security based on the hardness of Module Learning with Errors (M-LWE)",
+        "Even if quantum computers break X25519, the session key remains completely protected by the lattice KEM component"
+      ]
+    }
+  ]
+}
