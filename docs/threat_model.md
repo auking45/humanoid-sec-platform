@@ -161,7 +161,7 @@
 
 ## 10. 엔지니어링 설정 오류 및 Red Team 취약점 분류체계 (Taxonomy of Misconfigurations)
 
-휴머노이드 로봇 임베디드 플랫폼에서 개발 편의성, 디버깅 흔적, 또는 양산 전환 누락으로 인해 발생하는 취약점을 6대 범주(Taxonomy)로 분류함:
+휴머노이드 로봇 임베디드 플랫폼에서 개발 편의성, 디버깅 흔적, C/C++ 시스템 프로그래밍 결함 또는 암호 알고리즘 오용으로 인해 발생하는 취약점을 8대 범주(Taxonomy)로 분류함:
 
 ```text
 +-----------------------------------------------------------------------------------+
@@ -173,6 +173,8 @@
 | [4. RACE: 초기화 시퀀스 레이스 결함]   -> fTPM 등록 지연으로 인한 IMA TPM-Bypass 발동   |
 | [5. KEYS: 비밀키 생명주기 관리 결함]   -> 평문 .key/.pem 파일시스템 방치, CKA 추출 허용 |
 | [6. SAFE: 기능 안전 및 릴레이 결함]    -> 모터 비상 정지 릴레이의 Linux sysfs GPIO 노출 |
+| [7. MEM:  C/C++ 메모리 안전성 결함]    -> Heap Use-After-Free, Stack Overflow, Double Free|
+| [8. CRYP: 암호학적 설정 및 오용 결함]  -> AES-ECB 패턴 노출, GCM Nonce 재사용, 타이밍 공격|
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -188,4 +190,38 @@
    - SoftHSMv2 또는 OP-TEE PKCS#11 토큰을 거치지 않고 개발 스크립트 편의상 디스크에 `.pem` 평문 개인키를 캐싱해 두는 경우. 파일시스템 덤프나 정보 유출 공격으로 기기 고유 정체성이 영구 탈취됨.
 6. **기능 안전 및 액추에이터 제어 (SAFE)**:
    - 모터 전원 차단 릴레이를 Secure World가 아닌 Normal World Linux sysfs(`/sys/class/gpio`)로 배선하는 경우. 커널 장악 시 공격자가 릴레이 활성화 신호를 강제 고정하여 관제 센터의 비상 정지 및 워치독 셧다운을 무력화하고 모터 폭주 유발.
+7. **C/C++ 메모리 안전성 결함 (MEM)**:
+   - 고속 실시간 제어 노드(CAN, EtherCAT, LiDAR 파서)에서 발생하는 Heap Use-After-Free, Stack Buffer Overflow, Double Free 결함. 공격자는 메모리 오염을 통해 제어 흐름(Control Flow)을 하이재킹하거나 서비스 거부(DoS) 유발.
+8. **암호학적 오용 및 결함 (CRYP)**:
+   - 암호화 프리미티브의 부적절한 설정(AES-ECB 모드 적용으로 인한 데이터 시각 패턴 노출, AES-GCM IV/Nonce 고정 재사용으로 인한 인증키 소실 및 위조 패킷 주입, 바이트별 조기 종료 비교로 인한 타이밍 부채널 공격)으로 보안 통제가 무력화되는 결함.
+
+---
+
+## 11. 메모리 안전성 결함 및 암호학적 오용 상세 위협 분석 (Memory Safety & Cryptographic Flaws)
+
+휴머노이드 로봇 임베디드 스택의 하위 계층(C/C++ 드라이버, 통신 스택, 센서 전처리) 및 암호 연산 모듈에서 발생하는 심층 취약점과 대응 메커니즘을 상세 분석함:
+
+### 11.1. C/C++ 메모리 안전성 결함 (Memory Safety Exploits)
+
+1. **힙 메모리 해제 후 재사용 (Heap Use-After-Free, UAF)**:
+   - **위협 시나리오**: 센서 패킷 수신 버퍼 또는 관절 궤적 데이터 구조체가 `free()`된 후 포인터가 `NULL`로 초기화되지 않고 잔존하는 경우(Dangling Pointer). 공격자가 동일한 크기의 악성 페이로드를 할당하면 이전 객체 위치에 제어 데이터나 함수 포인터가 덮어씌워져 임의 코드 실행 또는 임의 모션 주입 발생.
+   - **보안 통제**: 리눅스 커널 KSPP `CONFIG_INIT_ON_FREE_DEFAULT_ON=y` 및 사용자 공간 할당자 제로화(Zero-fill on Free), C++ 스마트 포인터(`std::unique_ptr`, `std::shared_ptr`) 및 정적 분석 도구 강제 적용.
+2. **스택 버퍼 오버플로우 (Stack Buffer Overflow & Canary Hijacking)**:
+   - **위협 시나리오**: 경계 검사가 결여된 직렬 UART 디버그 쉘 또는 고정 크기 스택 버퍼에 초과 길이의 명령어를 복사하는 경우(`strcpy`, `sprintf`). 스택 프레임의 복귀 주소(Saved Return Address / LR)를 조작하여 공격자가 의도한 쉘코드 또는 가젯 체인(ROP)으로 제어 흐름 강제 전이.
+   - **보안 통제**: GCC/Clang 컴파일 타임 `-fstack-protector-strong` 플래그 활성화. 스택 프레임 반환 전 레지스터 기반 카나리(`__stack_chk_guard`) 불일치를 탐지하여 즉시 프로세스를 강제 종료(`__stack_chk_fail`)함으로써 쉘코드 실행 차단.
+3. **이중 메모리 해제 (Double Free & Heap Metadata Corruption)**:
+   - **위협 시나리오**: 예외 처리 경로 또는 복합 상태 머신에서 동일한 메모리 청크를 2회 연속 `free()`하는 경우. glibc/ptmalloc 힙 관리자의 fastbin/tcache 연결 리스트가 순환 참조(Circular Link) 상태에 빠져 임의 주소 쓰기(Write-What-Where) 및 힙 무결성 붕괴 발생.
+   - **보안 통제**: 해제 직후 포인터를 `NULL`로 초기화하는 방어적 프로그래밍 패턴(`SAFE_FREE`) 및 힙 할당자의 무결성 검증 플래그 활성화.
+
+### 11.2. 암호학적 오용 및 부채널 취약점 (Cryptographic Misuse & Side-Channels)
+
+1. **AES-ECB 모드 패턴 보존 누출 (ECB Mode Structural Leak)**:
+   - **위협 시나리오**: LiDAR 포인트 클라우드, 카메라 비전 프레임, 3D 점유 그리드 맵을 암호화할 때 단순 블록 단위 독립 치환 모드인 AES-ECB(Electronic Codebook)를 적용하는 경우. 평문의 동일한 16바이트 블록이 항상 동일한 암호문 블록으로 변환되므로, 복호화 키 없이도 환경 지도의 윤곽, 인간 식별 외곽선, 장애물 패턴이 그대로 노출됨.
+   - **보안 통제**: 블록 암호 단독 ECB 사용을 전면 금지하고, 인증된 암호화 모드(Authenticated Encryption with Associated Data, AEAD)인 AES-GCM-256 또는 ChaCha20-Poly1305 의무화.
+2. **AES-GCM Nonce 재사용 참사 (GCM Nonce Reuse Catastrophe)**:
+   - **위협 시나리오**: 하드웨어 가속기 초기화 실패나 정적 카운터 구현 실수로 인해 동일한 256비트 AES 키로 동일한 96비트 IV(Nonce)를 2회 이상 사용하는 경우. 공격자는 두 암호문을 단순 XOR하여 평문의 차분(Delta)을 즉시 복구할 뿐만 아니라, 갈루아 유한체(Galois Field $GF(2^{128})$) 방정식 풀이를 통해 GHASH 인증키($H$)를 도출하여 임의의 위조 관제 패킷을 생성 가능.
+   - **보안 통제**: CSPRNG 기반 암호학적 안전 난수 생성기(`getrandom`, `/dev/urandom`)를 통한 단일회성(One-Time) Nonce 생성 및 단조 증가 하드웨어 카운터 기반 IV 생성 체계 보장.
+3. **메모리 비교 타이밍 공격 (MAC Timing Attack via Early Exit)**:
+   - **위협 시나리오**: 관제 서버가 보낸 메시지 인증 코드(HMAC-SHA256)를 검증할 때 표준 C 라이브러리의 `memcmp()` 또는 일반 바이트 단위 순차 비교 루프를 사용하는 경우. 첫 번째 불일치 바이트 위치에 따라 비교 함수의 반환 시간이 선형적으로 달라지므로, 공격자는 나노초 단위 응답 시간 통계를 분석하여 올바른 MAC 바이트를 앞에서부터 순차적으로 브루트포스 복구 가능.
+   - **보안 통제**: 상시 일정한 실행 시간을 보장하는 상수 시간 비교(Constant-Time Comparison) 함수(`CRYPTO_memcmp`, Python `hmac.compare_digest`) 적용 필수.
 

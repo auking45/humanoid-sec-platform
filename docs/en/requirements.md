@@ -24,6 +24,8 @@
 - `SRD-OTA-xxx`: Secure A/B dual-slot OTA & eMMC RPMB anti-rollback requirements
 - `SRD-HIL-xxx`: Physical Hardware HIL (Hardware-in-the-Loop) Automated Testing & Relay Control requirements
 - `SRD-RED-xxx`: Red Team Exploitable Misconfiguration Lab & Security Regression Detection requirements
+- `SRD-MEM-xxx`: C/C++ Memory Safety Vulnerabilities (Heap UAF, Stack Overflow, Double Free) Defense requirements
+- `SRD-CRYP-xxx`: Cryptographic Misuse (ECB Mode, Nonce Reuse, Timing Attacks) Detection & Defense requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -157,7 +159,27 @@
 
 ---
 
-### 2.14. Build & Verification Environment (`SRD-ENV`)
+### 2.14. C/C++ Memory Safety Defenses (`SRD-MEM`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-MEM-001** | Heap Use-After-Free (UAF) Defense | **MUST** | Block function pointer hijacking resulting from referencing deallocated telemetry and actuator packets. | KSPP heap poisoning (`init_on_free=1`), SLAB freelist randomization, and pointer checks neutralize control hijack. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-MEM-002** | Stack Buffer Overflow & ROP Defense | **MUST** | Detect and abort attempts to overwrite stack return addresses via oversized network/CAN packet payloads. | Compiler stack canaries (`-fstack-protector-strong`) and W^X memory trigger immediate `SIGABRT` crash termination. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-MEM-003** | Heap Double Free & Corruption Defense | **MUST** | Catch heap metadata corruption caused by redundant `free()` invocations on identical heap chunks. | Allocator integrity guards trap double free attempts with immediate `SIGSEGV`/Abort. | `tests/test_memory_crypto_exploits.py` |
+
+---
+
+### 2.15. Cryptographic Misuse & Flaw Detection (`SRD-CRYP`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-CRYP-001** | AES-ECB Pattern Leakage Detection | **MUST** | Strictly prohibit Electronic Codebook (ECB) cipher modes in camera/LiDAR telemetry where plaintext patterns leak into ciphertext. | Demonstrate ECB entropy flaws; enforce AES-256-GCM AEAD for unified confidentiality and authentication. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-CRYP-002** | AES-GCM Static Nonce Reuse Defense | **MUST** | Prevent Keystream recovery and GHASH authentication key forgery caused by repeated 96-bit IVs under identical keys. | Cryptographic engine rejects duplicate nonces (`NONCE_REUSED_ERROR`) and enforces hardware monotonic TRNG IVs. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-CRYP-003** | Constant-Time MAC Verification & Timing Defense | **MUST** | Prevent side-channel key exfiltration caused by short-circuiting byte comparisons (`memcmp`) on authentication tags. | Enforce constant-time comparison (`hmac.compare_digest` / `CRYPTO_memcmp`) to eliminate timing variance. | `tests/test_memory_crypto_exploits.py` |
+
+---
+
+### 2.16. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |

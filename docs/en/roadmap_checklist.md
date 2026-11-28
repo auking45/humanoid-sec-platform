@@ -319,6 +319,25 @@
   - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
   - [x] Verify 100% pass across all unit/integration tests (78+ tests)
 
+### Phase 14: C/C++ Memory Safety & Cryptographic Misuse Exploitation Lab
+- [ ] **14.1. Memory Safety & Crypto Misuse Requirements and Threat Modeling (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: Define `SRD-MEM-001`~`003`, `SRD-CRYP-001`~`003` specifications
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Section 11 modeling UAF, Stack Overflow, Double Free, ECB leaks, GCM Nonce Reuse, and Timing attacks
+- [ ] **14.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [ ] `memory_safety_exploits`: Heap UAF dangling pointer corruption and Stack Canary trap sequence diagram
+  - [ ] `crypto_misuse_exploits`: AES-ECB contour leak and AES-GCM Nonce reuse key recovery architecture diagram
+- [ ] **14.3. Simulation Engine and Unit Test Suite Implementation (`apps/redteam_lab/`, `tests/`)**
+  - [ ] `apps/redteam_lab/memory_crypto_scenarios.py`: 6 deep memory & crypto exploit and hardening simulations
+  - [ ] `tests/test_memory_crypto_exploits.py`: Vulnerable (Exploited) vs Hardened (Blocked) comparative test suite
+  - [ ] `scripts/run_misconfig_lab.sh` & `humanoid.sh redteam`: Extend CLI with memory and crypto suites
+- [ ] **14.4. Memory Safety & Cryptographic Defense Technical Guide and Reveal.js Presentation Deck**
+  - [ ] `docs/guides/11_memory_safety_and_cryptographic_exploits.md` (ko/en)
+  - [ ] `presentations/guide_11_memory_safety_and_cryptographic_exploits.html`
+  - [ ] `presentations/index.html` update portal card for guide 11
+- [ ] **14.5. Astro Starlight Portal Synchronization & Full Test Verification**
+  - [ ] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [ ] Verify 100% pass across all unit/integration tests (84+ tests)
+
 ---
 
 ## 📝 Changelog
