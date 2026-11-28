@@ -20,6 +20,7 @@
 - `SRD-HSM-xxx`: 키 계층, HSM(SoftHSMv2) 및 무평문 키(Zero-Plaintext) 요구사항
 - `SRD-COMM-xxx`: Secure World 연동 mTLS 보안 통신 요구사항
 - `SRD-PQC-xxx`: 양자 내성 암호(PQC) 및 하이브리드 키 교환/서명 요구사항
+- `SRD-SAFE-xxx`: 기능 안전 및 Secure World 긴급 제동 킬스위치(Fail-Safe Kill-Switch) 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -108,7 +109,17 @@
 
 ---
 
-### 2.10. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.10. 기능 안전 및 긴급 제동 킬스위치 (`SRD-SAFE`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-SAFE-001** | Secure World 모터 릴레이 물리 차단 제어 | **MUST** | 로봇 관절 모터 구동 전원(Relay/Enable GPIO)은 Normal World Linux가 아닌 OP-TEE Secure World Trusted Application(`safety_killswitch_ta`)의 전용 보안 GPIO/FIQ 라인으로만 제어 보장. | Normal World 리눅스 루트 권한자가 `/dev/mem` 또는 sysfs 조작으로 모터 전원을 복구할 수 없음 검증. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+| **SRD-SAFE-002** | 하드웨어 Secure Watchdog 기반 Fail-Safe 트리거 | **MUST** | Normal World 커널이 fTPM 이상, IMA 불일치, 또는 커널 패닉/루트킷 침해로 인해 하트비트를 미갱신할 경우 Secure Watchdog이 모터를 즉시 안전 제동(Safe Stop / Torque-Off). | 하트비트 타임아웃(200ms) 초과 시 Secure World 인터럽트에 의한 자동 모터 전원 차단 검증. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+| **SRD-SAFE-003** | 클라우드 관제 센터 암호 서명 기반 긴급 정지 (E-Stop) | **MUST** | 관제 센터가 긴급 정지 명령 발행 시, OP-TEE 내부에서 관제 CA 서명 및 신선도(Nonce)를 검증하고 즉각 물리 모터 차단 및 Normal World 코어 정지(PSCI CPU Freeze). | 서명되지 않은 악성 E-Stop 명령 거절 및 정당한 E-Stop 수신 시 50ms 이내 모터 차단. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+
+---
+
+### 2.11. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

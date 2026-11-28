@@ -187,3 +187,41 @@ This platform integrates NIST post-quantum cryptographic standards (FIPS 203 ML-
    - dm-verity root hashes and kernel modules are signed by both RSA-3072 (SoftHSM) and ML-DSA-65.
    - Dual verification prevents quantum signature forgery from bypassing boot or runtime immutability.
 
+---
+
+## 9. Functional Safety & Secure World Fail-Safe Kill-Switch Architecture
+
+To eliminate the existential risk of a software compromise (Kernel Rootkit, eBPF Hijack) resulting in physical runaway of humanoid joints, the platform implements a **Hardware-Enforced Secure World Kill-Switch**:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Functional Safety & Secure World Emergency Kill-Switch              |
++-----------------------------------------------------------------------------------+
+| [Normal World (Linux OS)]                                                         |
+|   - Control App -> CAN/EtherCAT Actuator Driver -> Motor Inverter (Command Data)  |
+|   - Safety Heartbeat Daemon -> Pings Secure World Watchdog every 100ms            |
+|   ! IF KERNEL COMPROMISED: Adversary injects full-torque collision command         |
++-----------------------------------------------------------------------------------+
+|     | (SMC / TEE Interface)                         | (Hardware Secure Line)      |
+|     v                                               v                             |
++-----------------------------------------------------------------------------------+
+| [Secure World (OP-TEE OS & TrustZone Hardware)]                                  |
+|   - Trusted App: 'safety_killswitch_ta' (Isolated S-EL0 Enclave)                  |
+|   - Hardware Secure Watchdog: 200ms Timeout Detection                             |
+|   - Cloud E-Stop Verifier: Verifies Ed25519/ECDSA Signature on Emergency Frames    |
+|   - Physical Actuator Relay Controller (Secure GPIO / Hardware FIQ Interrupt)     |
++-----------------------------------------------------------------------------------+
+|     | (Hardware Power Cut - Active Low Safe State)                                |
+|     v                                                                             |
+| [Physical Motor Power Relay] ===[POWER CUT]===> [Actuators: Safe Torque-Off (STO)]|
++-----------------------------------------------------------------------------------+
+```
+
+1. **Hardware Power Relay Isolation**:
+   - Joint actuator high-voltage inverter power lines (Relay VDD) are wired to hardware Secure GPIO lines accessible exclusively by OP-TEE S-EL0 Trusted Applications, completely unmapped in Normal World Linux page tables.
+   - Even full Ring 0 kernel compromise cannot re-engage the power relay once tripped.
+2. **Secure Watchdog & Safe Torque-Off (STO)**:
+   - The Linux safety heartbeat daemon must present valid fTPM PCR 10 immutability proofs every 100ms. If corrupted or delayed beyond 200ms, the Secure Watchdog trips a Fast Interrupt (FIQ), disconnecting actuator power unconditionally.
+3. **Cryptographically Signed Cloud E-Stop**:
+   - Fleet dispatch centers issue signed emergency stop frames directly processed within OP-TEE, executing physical torque-off within 50ms and preventing rogue command spoofing (`ATK-12`).
+

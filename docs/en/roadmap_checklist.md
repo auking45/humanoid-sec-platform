@@ -232,6 +232,28 @@
   - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
   - [x] Verify 100% pass across all 64 unit/integration tests and attack scenarios
 
+### Phase 10: Functional Safety & Secure World Fail-Safe Kill-Switch
+- [ ] **10.1. Safety Kill-Switch Architecture & Requirements (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: Define `SRD-SAFE-001`~`003` functional safety controls
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Model kernel-level actuator hijack and denial of safe-stop
+  - [ ] `docs/architecture.md` & `docs/en/architecture.md`: Section 9 TEE Fail-Safe Kill-Switch Architecture
+- [ ] **10.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [ ] `safety_killswitch_architecture`: Secure World physical relay isolation and FIQ interrupt architecture
+  - [ ] `emergency_brake_sequence`: Cloud-signed E-Stop and Watchdog timeout Safe Torque-Off sequence
+- [ ] **10.3. OP-TEE Safety Kill-Switch TA & Safety Daemon Implementation (`apps/safety_agent/`)**
+  - [ ] `apps/safety_agent/safety_killswitch.py`: Secure World virtual relay control and Watchdog heartbeat engine
+  - [ ] `apps/safety_agent/cloud_estop.py`: Signed cloud emergency stop CLI client/server
+- [ ] **10.4. Red/Blue Team ATK-12 Attack Scenario & Automated Verification**
+  - [ ] `tests/test_attack_scenarios.py`: Implement `test_atk12_actuator_hijack_and_tee_killswitch_defense`
+  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: Integrate ATK-12 (12/12 Attacks Blocked)
+- [ ] **10.5. Safety Technology Guide & Reveal.js Presentation Deck**
+  - [ ] `docs/guides/07_functional_safety_and_emergency_killswitch.md` (ko/en)
+  - [ ] `presentations/guide_07_functional_safety_and_emergency_killswitch.html`
+  - [ ] `presentations/index.html` add card for guide 07
+- [ ] **10.6. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [ ] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [ ] Verify 100% pass across all 65 unit/integration tests and attack scenarios
+
 ---
 
 ## 📝 Changelog

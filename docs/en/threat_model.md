@@ -93,3 +93,23 @@ The advent of cryptanalytically relevant quantum computers (CRQC) invalidates cl
 - **Hybrid KEM (X25519 + ML-KEM-768)**: Binds classical ECDH with NIST FIPS 203 lattice-based KEM; eavesdropped traffic remains secure as long as either algorithm holds.
 - **Dual-Verification Signatures (RSA-3072 + ML-DSA-65)**: Enforces dual cryptographic sign-offs on immutable storage (`dm-verity`) and kernel modules, evaluated in `ATK-11`.
 
+---
+
+## 7. Functional Safety Threat Modeling: Actuator Hijack & Fail-Safe Kill-Switch
+
+### 7.1. Threat Analysis: "Rogue Humanoid with Compromised Kernel"
+Humanoid robots possess high-torque BLDC actuators and operate in close physical proximity to human personnel:
+1. **Kernel-Level Actuator Hijack**:
+   - An attacker exploiting a kernel vulnerability gains Ring 0 execution and overrides motion control limits (`CAN`/`EtherCAT`), commanding full-torque collisions toward personnel or critical infrastructure.
+   - Standard user-space termination commands (`kill`, `shutdown`) are disregarded by the compromised kernel.
+2. **Denial of Safe-Stop (Communication Loss / Process Freeze)**:
+   - Adversaries sever network links or freeze telemetry reporting daemons to inhibit incoming emergency stop commands from fleet dispatchers.
+
+### 7.2. TrustZone Hardware Fail-Safe Kill-Switch Defense Controls
+- **Physical Relay Isolation in Secure World**:
+  - Actuator inverter main power relays are wired to isolated Secure GPIO lines accessible exclusively by OP-TEE S-EL0 Trusted Applications (`safety_killswitch_ta`), completely shielded from Normal World memory or kernel space.
+- **Hardware Secure Watchdog & Periodic Heartbeat Expiry**:
+  - Normal World Linux must periodically ping the Secure World watchdog (every 200ms) with valid fTPM and kernel health proofs. Watchdog expiry triggers an immutable hardware Fast Interrupt (FIQ), disconnecting motor power immediately and halting CPU cores via PSCI (`ATK-12`).
+- **Cryptographically Signed Cloud E-Stop**:
+  - The fleet control station can issue signed emergency stop frames directly validated within OP-TEE using pinned authority certificates and nonces, cutting motor relay power within 50ms.
+

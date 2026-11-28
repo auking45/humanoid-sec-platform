@@ -20,6 +20,7 @@
 - `SRD-HSM-xxx`: Key hierarchy, HSM (SoftHSMv2), and Zero-Plaintext requirements
 - `SRD-COMM-xxx`: Secure World client mTLS communication requirements
 - `SRD-PQC-xxx`: Post-Quantum Cryptography (PQC) & hybrid key exchange / dual signing requirements
+- `SRD-SAFE-xxx`: Functional safety & Secure World fail-safe emergency brake (Kill-Switch) requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -108,7 +109,17 @@
 
 ---
 
-### 2.10. Build & Verification Environment (`SRD-ENV`)
+### 2.10. Functional Safety & Emergency Kill-Switch (`SRD-SAFE`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-SAFE-001** | Secure World Physical Motor Relay Isolation | **MUST** | Actuator power relay (GPIO / PWM enable) controlled strictly from OP-TEE Trusted Application (`safety_killswitch_ta`) over Secure GPIO/FIQ lines, isolated from Normal World Linux. | Normal World root user cannot restore motor power through `/dev/mem` or sysfs manipulation. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+| **SRD-SAFE-002** | Hardware Secure Watchdog Fail-Safe Trigger | **MUST** | If Normal World fails to refresh watchdog heartbeats due to fTPM faults, IMA mismatches, or rootkit kernel hangs, Secure Watchdog triggers immediate Safe Torque-Off. | Watchdog timeout (200ms) triggers Secure World FIQ interrupt and halts motor relay unconditionally. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+| **SRD-SAFE-003** | Cryptographically Signed Cloud E-Stop | **MUST** | Fleet management center can issue signed emergency stop commands verified inside OP-TEE using pinned CA and nonces, triggering physical motor cutoff and core freeze (PSCI). | Unsigned or tampered E-Stop commands rejected; valid E-Stop cuts actuator power within 50ms. | `tests/test_attack_scenarios.py` (`ATK-12`) |
+
+---
+
+### 2.11. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |
