@@ -129,6 +129,7 @@ export default defineConfig({
             { label: '08. 보안 A/B OTA & 롤백 방지 슬라이드', translations: { en: '08. Secure A/B OTA & Anti-Rollback Slides' }, link: '/humanoid-sec-platform/presentations/guide_08_secure_ab_ota_and_anti_rollback.html', attrs: { target: '_blank' } },
             { label: '09. 물리 하드웨어 HIL 테스트베드 슬라이드', translations: { en: '09. Physical Hardware HIL Slides' }, link: '/humanoid-sec-platform/presentations/guide_09_hil_testbed_and_hardware_ci.html', attrs: { target: '_blank' } },
             { label: '10. 8대 보안 설정 오류 & 익스플로잇 슬라이드', translations: { en: '10. Misconfigurations & Exploits Slides' }, link: '/humanoid-sec-platform/presentations/guide_10_common_security_misconfigurations_and_exploits.html', attrs: { target: '_blank' } },
+            { label: '11. 메모리 안전성 & 암호 오용 슬라이드', translations: { en: '11. Memory Safety & Crypto Misuse Slides' }, link: '/humanoid-sec-platform/presentations/guide_11_memory_safety_and_cryptographic_exploits.html', attrs: { target: '_blank' } },
           ],
         },
       ],

@@ -27,6 +27,8 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 - `SRD-OTA-xxx`: A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 복구 요구사항
 - `SRD-HIL-xxx`: 물리 하드웨어 HIL(Hardware-in-the-Loop) 테스트 자동화 및 릴레이 제어 요구사항
 - `SRD-RED-xxx`: Red Team 취약점 실습 연구소 및 보안 설정 오류(Misconfiguration) 탐지 요구사항
+- `SRD-MEM-xxx`: C/C++ 메모리 안전성 결함(Heap UAF, Stack Overflow, Double Free) 방어 요구사항
+- `SRD-CRYP-xxx`: 암호학적 오용(ECB Mode, Nonce Reuse, Timing Attack) 탐지 및 방어 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -160,7 +162,27 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 
 ---
 
-### 2.14. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.14. C/C++ 메모리 안전성 결함 및 하드닝 (`SRD-MEM`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-MEM-001** | Heap Use-After-Free (UAF) 방어 | **MUST** | 동적 할당된 로봇 관절/센서 패킷 객체 해제 후 재참조 시 발생하는 함수 포인터 탈취 시도를 차단. | KSPP 힙 제로화(`init_on_free=1`), SLAB 프리리스트 난수화 및 포인터 검증으로 제어권 탈취 무력화. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-MEM-002** | Stack Buffer Overflow & ROP 방어 | **MUST** | 제어 패킷 버퍼 초과 입력으로 스택 프레임 및 리턴 주소 덮어쓰기 시도를 탐지. | 컴파일러 스택 카나리(`-fstack-protector-strong`) 및 W^X 실행 방지로 즉각적인 `SIGABRT` 강제 종료. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-MEM-003** | Heap Double Free & 청크 오염 방어 | **MUST** | 동일 힙 청크에 대한 이중 해제(`free()`)로 힙 메타데이터를 오염시키는 공격을 탐지. | 글리벡/커널 힙 무결성 검증기로 더블 프리 감지 시 즉각 `SIGSEGV`/Aborted 처리. | `tests/test_memory_crypto_exploits.py` |
+
+---
+
+### 2.15. 암호학적 오용 및 결함 설정 탐지 (`SRD-CRYP`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-CRYP-001** | AES-ECB 취약 모드 패턴 누출 탐지 | **MUST** | 라이다/카메라 이미지 데이터 암호화 시 평문 패턴이 암호문에 그대로 드러나는 전자 부호표(ECB) 모드 사용을 전면 금지. | ECB 모드의 패턴 보존 엔트로피 결함 실증 및 AES-256-GCM AEAD 모드 강제로 데이터 기밀성/무결성 보장. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-CRYP-002** | AES-GCM 고정 IV/Nonce 재사용 대재앙 방어 | **MUST** | 동일 키로 AES-GCM 암호화 시 96-bit Nonce 재사용으로 인한 Keystream 노출 및 GHASH 인증키 유출 공격을 차단. | 중복 Nonce 발생 시 암호화 엔진이 즉각 거절(`NONCE_REUSED_ERROR`) 및 단조 카운터/TRNG 강제. | `tests/test_memory_crypto_exploits.py` |
+| **SRD-CRYP-003** | MAC/HMAC 검증 시 타이밍 공격 방어 | **MUST** | 인증 태그 비교 시 바이트 단위 조기 종료(`memcmp`)로 발생하는 처리 시간 차이(Side-Channel) 누출을 차단. | 고정 상수 시간 비교(`hmac.compare_digest` / `CRYPTO_memcmp`)를 강제하여 타이밍 차이 원천 제거. | `tests/test_memory_crypto_exploits.py` |
+
+---
+
+### 2.16. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

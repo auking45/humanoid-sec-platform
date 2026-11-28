@@ -177,6 +177,12 @@ DOC_MAPPINGS_KO = [
         "title": "10. 엔지니어가 자주 저지르는 8대 보안 설정 오류와 Red Team 익스플로잇",
         "description": "개발 편의성 타협의 대가, 6대 취약점 분류체계, 전 계층 8대 취약점 익스플로잇과 하드닝 방어",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "11_memory_safety_and_cryptographic_exploits.md"),
+        "dest": "guides/11-memory-safety-and-cryptographic-exploits.md",
+        "title": "11. C/C++ 메모리 안전성 결함과 암호학적 오용 익스플로잇",
+        "description": "Heap UAF, Stack Canary, Double Free, AES-ECB 맵 누출, GCM Nonce 재사용, MAC 타이밍 공격 및 하드닝 방어",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -337,6 +343,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "10-common-security-misconfigurations-and-exploits.md"),
         "title": "10. Top 8 Engineering Security Misconfigurations & Red Team Exploits",
         "description": "Developer convenience traps, 6-part vulnerability taxonomy, 8-layer exploit scenarios, and hardened defenses",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "11_memory_safety_and_cryptographic_exploits.md"),
+        "dest": os.path.join("en", "guides", "11-memory-safety-and-cryptographic-exploits.md"),
+        "title": "11. C/C++ Memory Safety Vulnerabilities and Cryptographic Misuse Exploitation",
+        "description": "Heap UAF, Stack Canary, Double Free, AES-ECB map leaks, GCM Nonce reuse, MAC timing attacks, and defenses",
     },
 ]
 

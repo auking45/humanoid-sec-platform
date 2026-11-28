@@ -162,7 +162,7 @@ Humanoid robots possess high-torque BLDC actuators and operate in close physical
 
 ## 10. Taxonomy of Robotics Security Misconfigurations & Vulnerability Categories
 
-Vulnerabilities arising from development convenience, debugging remnants, or production staging omissions are categorized across 6 primary taxonomies:
+Vulnerabilities arising from development convenience, debugging remnants, C/C++ system programming errors, or cryptographic primitive misuse are categorized across 8 primary taxonomies:
 
 ```text
 +-----------------------------------------------------------------------------------+
@@ -174,6 +174,8 @@ Vulnerabilities arising from development convenience, debugging remnants, or pro
 | [4. RACE: Initialization Sequence Races]   -> fTPM Delay triggering IMA TPM-Bypass|
 | [5. KEYS: Key Lifecycle & Credential Leaks]-> Plaintext disk caching, extractable|
 | [6. SAFE: Functional Safety & Actuator Cut]-> Linux sysfs exposure of motor relay |
+| [7. MEM:  C/C++ Memory Safety Vulnerability]-> Heap UAF, Stack Overflow, Double Free|
+| [8. CRYP: Cryptographic Misconfiguration]   -> AES-ECB Leaks, GCM Nonce Reuse, Timing|
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -189,3 +191,37 @@ Vulnerabilities arising from development convenience, debugging remnants, or pro
    - Caching plaintext `.pem`/`.key` files in `/tmp` or environment files allows rogue processes to exfiltrate private identity keys and clone fleet robots.
 6. **Functional Safety & Actuator Cutoff (SAFE)**:
    - Routing motor cutoff relays into Normal World Linux `/sys/class/gpio` allows a compromised kernel to override emergency stop signals and perpetuate actuator runaway.
+7. **C/C++ Memory Safety Vulnerabilities (MEM)**:
+   - Real-time nodes (CAN, EtherCAT, LiDAR parsers) suffering from Heap Use-After-Free, Stack Buffer Overflow, or Double Free flaws, enabling control flow hijacking or DoS crashes.
+8. **Cryptographic Misconfiguration & Misuse (CRYP)**:
+   - Flawed cipher configurations including AES-ECB mode structural data leakage, AES-GCM static nonce reuse leading to authentication key recovery and packet forgery, and early-exit timing attacks on MAC comparisons.
+
+---
+
+## 11. Detailed Threat Analysis of Memory Safety & Cryptographic Flaws
+
+In-depth technical analysis of memory safety vulnerabilities in C/C++ embedded drivers and cryptographic misuse patterns across robotics subsystems:
+
+### 11.1. C/C++ Memory Safety Exploits
+
+1. **Heap Use-After-Free (UAF)**:
+   - **Threat Scenario**: Sensor buffer or joint trajectory structs deallocated via `free()` without zeroing the dangling pointer. Subsequent allocations reuse the same memory chunk, allowing an attacker to corrupt vtables or function pointers with controlled payload data.
+   - **Defensive Controls**: Linux KSPP `CONFIG_INIT_ON_FREE_DEFAULT_ON=y`, zero-fill allocators, modern C++ smart pointers (`std::unique_ptr`, `std::shared_ptr`), and static analyzer enforcement.
+2. **Stack Buffer Overflow & Canary Hijacking**:
+   - **Threat Scenario**: Bounds-unchecked memory copies (`strcpy`, `sprintf`) in serial debug shells or telemetry parsers overwrite the saved stack frame return address (LR), redirecting execution to shellcode or ROP chains.
+   - **Defensive Controls**: GCC/Clang `-fstack-protector-strong` canary insertion, halting execution immediately via `__stack_chk_fail` upon canary corruption before the function epilogue executes.
+3. **Double Free & Heap Metadata Corruption**:
+   - **Threat Scenario**: Erroneous error handling invoking `free()` twice on the same memory block, creating circular fastbin/tcache references that lead to arbitrary write primitives.
+   - **Defensive Controls**: Defensive programming with `SAFE_FREE` (setting pointer to `NULL` immediately after release) and heap integrity validation checks.
+
+### 11.2. Cryptographic Misuse & Side-Channel Flaws
+
+1. **AES-ECB Structural Pattern Leakage**:
+   - **Threat Scenario**: Encrypting LiDAR point clouds or video frames using Electronic Codebook (ECB) mode. Identical 16-byte plaintext blocks yield identical ciphertexts, exposing structural map contours and human obstacle outlines without decryption keys.
+   - **Defensive Controls**: Strict ban on ECB mode; mandatory adoption of authenticated ciphers (AEAD) such as AES-GCM-256 or ChaCha20-Poly1305.
+2. **AES-GCM Nonce Reuse Catastrophe**:
+   - **Threat Scenario**: Reusing a 96-bit IV with the same 256-bit AES key across telemetry packets due to unseeded PRNGs or static initialization. Attackers XOR ciphertexts to recover plaintext deltas and solve Galois field $GF(2^{128})$ equations to reconstruct GHASH authentication key $H$, forging arbitrary control commands.
+   - **Defensive Controls**: Cryptographically secure random number generators (`getrandom`, `/dev/urandom`) guaranteeing one-time nonces, combined with monotonic counter IV generation.
+3. **MAC Verification Timing Attacks (Early-Exit Side-Channel)**:
+   - **Threat Scenario**: Using standard `memcmp()` or byte-by-byte loops to verify HMAC signatures. Early termination on the first non-matching byte causes measurable timing variations, enabling linear-time byte brute-forcing.
+   - **Defensive Controls**: Mandatory constant-time comparison algorithms (`CRYPTO_memcmp`, `hmac.compare_digest`).

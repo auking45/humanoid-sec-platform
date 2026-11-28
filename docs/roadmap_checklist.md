@@ -320,23 +320,23 @@
   - [x] 전체 단위/통합 테스트 슈트(78개 이상) 100% 통과 확인
 
 ### Phase 14: C/C++ 메모리 안전성 결함 및 암호학적 오용 익스플로잇 실습 연구소
-- [ ] **14.1. 메모리 안전성 및 암호 오용 요구사항 및 위협 모델 설계 (Design-First)**
+- [x] **14.1. 메모리 안전성 및 암호 오용 요구사항 및 위협 모델 설계 (Design-First)**
   - [x] `docs/requirements.md` & `docs/en/requirements.md`: `SRD-MEM-001`~`003`, `SRD-CRYP-001`~`003` 요구사항 정의 완료
   - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Section 11 UAF, Stack Overflow, Double Free, ECB 누출, GCM Nonce 재사용, 타이밍 공격 위협 모델링 완료
-- [ ] **14.2. Archify 기반 메모리 안전성 및 암호 오용 시각화 다이어그램 구축 (`docs/diagrams/`)**
-  - [ ] `memory_safety_exploits`: Heap UAF 댕글링 포인터 오염 및 Stack Canary 감지 시퀀스 다이어그램
-  - [ ] `crypto_misuse_exploits`: AES-ECB 맵 윤곽선 누출 및 AES-GCM Nonce 재사용 키 복구 아키텍처 다이어그램
-- [ ] **14.3. 메모리 및 암호 취약점 시뮬레이션 엔진 및 단위 테스트 슈트 구현 (`apps/redteam_lab/`, `tests/`)**
-  - [ ] `apps/redteam_lab/memory_crypto_scenarios.py`: 6대 심층 메모리/암호 취약점 익스플로잇 및 하드닝 시뮬레이션
-  - [ ] `tests/test_memory_crypto_exploits.py`: 취약 모드(Exploited) vs 하드닝 모드(Blocked) 대조 단위 테스트 슈트
-  - [ ] `scripts/run_misconfig_lab.sh` 및 `humanoid.sh redteam`: 메모리/암호 시나리오 CLI 확장 연동
-- [ ] **14.4. 메모리 안전성 및 암호학적 오용 방어 기술 가이드 및 Reveal.js 세미나 슬라이드 제작**
-  - [ ] `docs/guides/11_memory_safety_and_cryptographic_exploits.md` (ko/en)
-  - [ ] `presentations/guide_11_memory_safety_and_cryptographic_exploits.html`
-  - [ ] `presentations/index.html` 슬라이드 포털 카드 11 추가
-- [ ] **14.5. Astro Starlight 기술 문서 포털 동기화 및 84개 이상 전체 테스트 검증**
-  - [ ] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
-  - [ ] 전체 단위/통합 테스트 슈트(84개 이상) 및 실습 연구소 100% 검증 통과
+- [x] **14.2. Archify 기반 메모리 안전성 및 암호 오용 시각화 다이어그램 구축 (`docs/diagrams/`)**
+  - [x] `memory_safety_exploits`: Heap UAF 댕글링 포인터 오염 및 Stack Canary 감지 시퀀스 다이어그램
+  - [x] `crypto_misuse_exploits`: AES-ECB 맵 윤곽선 누출 및 AES-GCM Nonce 재사용 키 복구 아키텍처 다이어그램
+- [x] **14.3. 메모리 및 암호 취약점 시뮬레이션 엔진 및 단위 테스트 슈트 구현 (`apps/redteam_lab/`, `tests/`)**
+  - [x] `apps/redteam_lab/memory_crypto_scenarios.py`: 6대 심층 메모리/암호 취약점 익스플로잇 및 하드닝 시뮬레이션
+  - [x] `tests/test_memory_crypto_exploits.py`: 취약 모드(Exploited) vs 하드닝 모드(Blocked) 대조 단위 테스트 슈트
+  - [x] `scripts/run_misconfig_lab.sh` 및 `humanoid.sh redteam`: 메모리/암호 시나리오 CLI 확장 연동
+- [x] **14.4. 메모리 안전성 및 암호학적 오용 방어 기술 가이드 및 Reveal.js 세미나 슬라이드 제작**
+  - [x] `docs/guides/11_memory_safety_and_cryptographic_exploits.md` (ko/en)
+  - [x] `presentations/guide_11_memory_safety_and_cryptographic_exploits.html`
+  - [x] `presentations/index.html` 슬라이드 포털 카드 11 추가
+- [x] **14.5. Astro Starlight 기술 문서 포털 동기화 및 84개 이상 전체 테스트 검증**
+  - [x] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
+  - [x] 전체 단위/통합 테스트 슈트(84개 전체 통과) 및 실습 연구소 100% 검증 통과
 
 ---
 
