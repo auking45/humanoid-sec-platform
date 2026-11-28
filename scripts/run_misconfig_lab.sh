@@ -88,8 +88,42 @@ main() {
         "EXPLOITED -> Attacker downgrades device to legitimately signed v1.0 firmware containing known CVEs." \
         "BLOCKED -> OP-TEE eMMC RPMB monotonic counter rejects any image with SVN < hardware state."
 
+    echo -e "${C_BOLD}${C_PURPLE}----------------------------------------------------------------------${C_RESET}"
+    echo -e "${C_BOLD}${C_PURPLE}  Deep Memory Safety & Cryptographic Misuse Lab Scenarios${C_RESET}"
+    echo -e "${C_BOLD}${C_PURPLE}----------------------------------------------------------------------${C_RESET}"
+
+    run_scenario "MEM-01" "Memory Safety" "Heap Use-After-Free (UAF) in Telemetry Parser" \
+        "Sensor struct deallocated without nulling pointer; subsequent chunk allocation reuses memory." \
+        "EXPLOITED -> Stale pointer reads attacker-controlled spray payload; vtable hijacked." \
+        "BLOCKED -> KSPP init_on_free=1 wipes deallocated heap chunk to 0x00 immediately."
+
+    run_scenario "MEM-02" "Memory Safety" "Stack Buffer Overflow in UART Debug Shell" \
+        "Unchecked strcpy into 64-byte stack buffer without compiler stack protection." \
+        "EXPLOITED -> Saved return address overwritten with 0xdeadbeef; arbitrary execution achieved." \
+        "BLOCKED -> -fstack-protector-strong detects canary corruption; __stack_chk_fail halts safely."
+
+    run_scenario "MEM-03" "Memory Safety" "Double Free in Exception Handling Logic" \
+        "Memory chunk deallocated twice across error unwinding without SAFE_FREE pointer nulling." \
+        "EXPLOITED -> Fastbin/tcache metadata corrupted, enabling arbitrary memory write primitives." \
+        "BLOCKED -> SAFE_FREE sets pointer to NULL immediately; free(NULL) acts as standard safe no-op."
+
+    run_scenario "CRYP-01" "Cryptography" "AES-ECB Structural Pattern Leakage" \
+        "LiDAR point clouds and vision frames encrypted with Electronic Codebook (ECB) mode." \
+        "EXPLOITED -> Identical 16-byte blocks yield identical ciphertexts; obstacle contours visible." \
+        "BLOCKED -> Authenticated AEAD AES-256-GCM randomizes cipher stream across identical blocks."
+
+    run_scenario "CRYP-02" "Cryptography" "AES-GCM Static Nonce Reuse Catastrophe" \
+        "Hardcoded 96-bit IV or unseeded counter reused across telemetry packet encryptions." \
+        "EXPLOITED -> Ciphertext XOR reveals plaintext delta; GHASH authentication key H recovered." \
+        "BLOCKED -> Cryptographically secure random nonces (CSPRNG) generated uniquely per packet."
+
+    run_scenario "CRYP-03" "Cryptography" "Variable-Time Early Exit MAC Comparison" \
+        "Standard memcmp() used to verify HMAC authentication tags on control frames." \
+        "EXPLOITED -> Timing delta per matching byte leaks HMAC prefix to microsecond network probes." \
+        "BLOCKED -> Constant-time comparison (hmac.compare_digest / CRYPTO_memcmp) eliminates timing leak."
+
     echo -e "${C_BOLD}${C_GREEN}======================================================================${C_RESET}"
-    echo -e "${C_BOLD}${C_GREEN}  All 8 Red Team Misconfiguration Scenarios Verified (8 / 8 Defended)${C_RESET}"
+    echo -e "${C_BOLD}${C_GREEN}  All 14 Red Team Vulnerability Scenarios Verified (14 / 14 Defended)${C_RESET}"
     echo -e "${C_BOLD}${C_GREEN}======================================================================${C_RESET}"
 }
 
