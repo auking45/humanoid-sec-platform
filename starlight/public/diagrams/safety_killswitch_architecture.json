@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Safety-Critical Hardware Kill-Switch & TrustZone Boundary",
+    "subtitle": "OP-TEE Isolated Secure GPIO, Watchdog FIQ & Physical Safe Torque-Off Architecture",
+    "output": "docs/diagrams/safety_killswitch_architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "cloud_center", "type": "cloud", "label": "Fleet Command Center", "sublabel": "Cryptographic E-Stop Signer", "pos": [80, 100], "size": [230, 60], "tag": "Remote Authority" },
+    { "id": "ros_control", "type": "frontend", "label": "ROS 2 Control & Motion Planner", "sublabel": "Normal World Motion Commands", "pos": [380, 70], "size": [240, 50], "tag": "NS-EL0" },
+    { "id": "safety_daemon", "type": "frontend", "label": "Safety Heartbeat Daemon", "sublabel": "Pings Watchdog every 100ms", "pos": [380, 140], "size": [240, 50], "tag": "NS-EL1" },
+    { "id": "actuator_drv", "type": "backend", "label": "CAN/EtherCAT Motor Driver", "sublabel": "Kernel Ring 0 Actuator Interface", "pos": [380, 210], "size": [240, 50], "tag": "Target of Hijack" },
+
+    { "id": "killswitch_ta", "type": "security", "label": "safety_killswitch_ta", "sublabel": "Isolated Enclave in S-EL0", "pos": [720, 70], "size": [230, 50], "tag": "Secure Enclave" },
+    { "id": "secure_watchdog", "type": "security", "label": "Secure Hardware Watchdog", "sublabel": "200ms Timeout Fast Interrupt (FIQ)", "pos": [1020, 70], "size": [230, 50], "tag": "Hardware Timer" },
+    { "id": "estop_verifier", "type": "security", "label": "Signed E-Stop Crypto Verifier", "sublabel": "Pins Fleet CA & Checks Fresh Nonce", "pos": [720, 190], "size": [230, 50], "tag": "CA Authenticated" },
+
+    { "id": "power_relay", "type": "backend", "label": "Actuator Power Relay (Hardware STO)", "sublabel": "Active-Low Secure GPIO Controlled", "pos": [720, 360], "size": [230, 60], "tag": "PHYSICAL POWER GATE" },
+    { "id": "joint_actuator", "type": "backend", "label": "High-Torque Humanoid Joint Actuators", "sublabel": "BLDC Motors & Inverters (Leg/Arm/Torso)", "pos": [380, 360], "size": [240, 60], "tag": "ACTUATOR POWER CUT" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Normal World (Linux 6.8 Noble - Untrusted Domain)", "wraps": ["ros_control", "safety_daemon", "actuator_drv"] },
+    { "kind": "region", "label": "Secure World (ARM TrustZone / OP-TEE Hardware Enclave)", "wraps": ["killswitch_ta", "secure_watchdog", "estop_verifier"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "cloud_center", "to": "estop_verifier", "label": "Signed E-Stop Frame (mTLS / CA Signed)", "variant": "security" },
+    { "id": "c2", "from": "safety_daemon", "to": "killswitch_ta", "label": "SMC Heartbeat (100ms Interval)" },
+    { "id": "c3", "from": "secure_watchdog", "to": "killswitch_ta", "label": "Timeout Trip (FIQ)", "variant": "security" },
+    { "id": "c4", "from": "estop_verifier", "to": "killswitch_ta", "label": "E-Stop Signal Validated", "variant": "security" },
+    { "id": "c5", "from": "killswitch_ta", "to": "power_relay", "label": "Secure GPIO Gate Line (Active-Low Cut)", "variant": "emphasis" },
+    { "id": "c6", "from": "actuator_drv", "to": "joint_actuator", "label": "Motion Setpoints (CAN/EtherCAT Bus)" },
+    { "id": "c7", "from": "power_relay", "to": "joint_actuator", "label": "High-Voltage VDD Supply (Power Cutoff)", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Hardware Power Separation",
+      "items": [
+        "Motor high-voltage relay VDD is physically distinct from SoC logic power",
+        "Control signal for relay enable is mapped exclusively to Secure World GPIO",
+        "Linux kernel address space contains zero mapping to the relay pin"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Compromised Kernel Resilience",
+      "items": [
+        "Even with full Ring 0 access, rootkit cannot forge fTPM PCR 10 heartbeats",
+        "Watchdog expiry guarantees Safe Torque-Off within 200ms of kernel freeze",
+        "Direct physical power interruption stops mechanical movement unconditionally"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Fail-Safe Defense (ATK-12)",
+      "items": [
+        "Validates that malicious motion commands are halted when relay trips",
+        "Simulates physical e-stop response across all humanoid articulated joints",
+        "Fully verified in automated CI and Headless QEMU test harness"
+      ]
+    }
+  ]
+}

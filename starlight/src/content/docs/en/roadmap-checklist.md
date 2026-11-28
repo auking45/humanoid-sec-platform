@@ -235,6 +235,28 @@ description: "Phased master execution plan from Phase 0 to Phase 7 with verifica
   - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
   - [x] Verify 100% pass across all 64 unit/integration tests and attack scenarios
 
+### Phase 10: Functional Safety & Secure World Fail-Safe Kill-Switch
+- [x] **10.1. Safety Kill-Switch Architecture & Requirements (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: Define `SRD-SAFE-001`~`003` functional safety controls
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Model kernel-level actuator hijack and denial of safe-stop
+  - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 9 TEE Fail-Safe Kill-Switch Architecture
+- [x] **10.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [x] `safety_killswitch_architecture`: Secure World physical relay isolation and FIQ interrupt architecture
+  - [x] `emergency_brake_sequence`: Cloud-signed E-Stop and Watchdog timeout Safe Torque-Off sequence
+- [x] **10.3. OP-TEE Safety Kill-Switch TA & Safety Daemon Implementation (`apps/safety_agent/`)**
+  - [x] `apps/safety_agent/safety_killswitch.py`: Secure World virtual relay control and Watchdog heartbeat engine
+  - [x] `apps/safety_agent/cloud_estop.py`: Signed cloud emergency stop CLI client/server
+- [x] **10.4. Red/Blue Team ATK-12 Attack Scenario & Automated Verification**
+  - [x] `tests/test_attack_scenarios.py`: Implement `test_atk12_actuator_hijack_and_tee_killswitch_defense`
+  - [x] `scripts/run_attack_demo.sh` & `humanoid.sh`: Integrate ATK-12 (12/12 Attacks Blocked)
+- [x] **10.5. Safety Technology Guide & Reveal.js Presentation Deck**
+  - [x] `docs/guides/07_functional_safety_and_emergency_killswitch.md` (ko/en)
+  - [x] `presentations/guide_07_functional_safety_and_emergency_killswitch.html`
+  - [x] `presentations/index.html` add card for guide 07
+- [x] **10.6. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [x] Verify 100% pass across all 65 unit/integration tests and attack scenarios
+
 ---
 
 ## 📝 Changelog

@@ -97,3 +97,23 @@ description: "로봇 특화 공격 표면 분석, STRIDE 위협 매트릭스 및
 ### 6.2. 하이브리드 PQC 방어 전략 (Hybrid Quantum-Resistant Controls)
 - **Hybrid KEM (X25519 + ML-KEM-768)**: 고전 ECDH 키 교환과 NIST FIPS 203 ML-KEM 격자 암호를 병합하여 어느 한쪽이 깨지더라도 세션 기밀성을 완전 보장.
 - **Dual-Signature (RSA-3072 + ML-DSA-65)**: NIST FIPS 204 격자 기반 전자서명을 결합하여 양자 공격자의 위조 서명 주입 차단 (`ATK-11`).
+
+---
+
+## 7. 기능 안전 및 물리적 모터 탈취 위협 모델 (Safety Threat: Actuator Hijack & Fail-Safe)
+
+### 7.1. 위협 분석: "커널이 장악된 로봇의 폭주"
+휴머노이드 로봇은 고출력 액추에이터(BLDC 모터, 유압 밸브)를 장착하고 인간과 동일한 물리 공간에서 협동 작업함:
+1. **커널 레벨 모터 오버라이드 공격 (Actuator Hijack)**:
+   - 제로데이 취약점 등으로 Normal World Linux 링 0 권한을 획득한 공격자가 모터 드라이버(`CAN`, `EtherCAT`)를 조작하여 관절 속도/토크 한계치를 무시하고 작업자 또는 주변 시설로 로봇을 돌진시킴.
+   - 소프트웨어 수준의 리눅스 종료 명령(`shutdown`, `kill`)은 이미 변조된 커널에 의해 무시됨.
+2. **원격 관제 불능 (Denial of Safe-Stop)**:
+   - 통신망 두절(Jamming)을 유발하거나 로봇 텔레메트리 보고 데몬을 프리징하여 관제 센터의 비상 정지(E-Stop) 신호 수신을 의도적으로 방해함.
+
+### 7.2. TEE 기반 하드웨어 킬스위치 방어 통제 (Hardware Fail-Safe Kill-Switch)
+- **Secure World 모터 릴레이 물리 격리**:
+  - 모터 인버터 메인 전원(Relay/Enable)은 Linux 커널이 직접 제어할 수 없으며, ARM TrustZone S-EL0 Trusted Application(`safety_killswitch_ta`)의 전용 보안 GPIO에만 배선됨.
+- **Secure Watchdog & 하트비트 만료 (Torque-Off)**:
+  - Linux 커널이 200ms 주기로 정상 무결성(fTPM PCR 10, 커널 생존) 하트비트를 OP-TEE에 보고하지 않으면, Secure World 하드웨어 인터럽트(FIQ)가 발생하여 모터 전원을 즉각 차단하고 Normal World CPU 코어를 PSCI로 강제 정지함 (`ATK-12`).
+- **암호학적 서명 원격 E-Stop**:
+  - 클라우드 관제 센터가 긴급 비상 정지 패킷을 전송하면, OP-TEE 내부에서 관제 CA 서명 및 Nonce를 직통 검증하고 50ms 이내에 물리 전원을 차단함.

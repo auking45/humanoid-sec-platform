@@ -233,26 +233,26 @@
   - [x] 전체 단위/통합 테스트 슈트(64개 테스트) 및 공격 시나리오 100% 통과 검증
 
 ### Phase 10: 기능 안전 및 Secure World 긴급 제동 킬스위치 (Fail-Safe Kill-Switch)
-- [ ] **10.1. Safety Kill-Switch 아키텍처 및 요구사항 설계 (Design-First)**
+- [x] **10.1. Safety Kill-Switch 아키텍처 및 요구사항 설계 (Design-First)**
   - [x] `docs/requirements.md` & `docs/en/requirements.md`: `SRD-SAFE-001`~`003` 안전 무결성 요구사항 정의
   - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: 커널 레벨 액추에이터 탈취 및 원격 비상 정지 위협 모델링
-  - [ ] `docs/architecture.md` & `docs/en/architecture.md`: Section 9 TEE 긴급 제동 킬스위치 아키텍처
-- [ ] **10.2. Archify 기반 긴급 제동 및 페일세이프 다이어그램 구축 (`docs/diagrams/`)**
-  - [ ] `safety_killswitch_architecture`: Secure World 물리 릴레이 격리 및 FIQ 인터럽트 아키텍처
-  - [ ] `emergency_brake_sequence`: 클라우드 서명 E-Stop 및 Watchdog 만료 Safe Torque-Off 시퀀스
-- [ ] **10.3. OP-TEE Safety Kill-Switch TA 및 안전 데몬 구현 (`apps/safety_agent/`)**
-  - [ ] `apps/safety_agent/safety_killswitch.py`: Secure World 가상 릴레이 제어 및 Watchdog 하트비트 엔진
-  - [ ] `apps/safety_agent/cloud_estop.py`: 관제 센터 서명 검증 기반 비상 정지 CLI
-- [ ] **10.4. Red/Blue Team 신규 공격 시나리오 ATK-12 구축 및 검증**
-  - [ ] `tests/test_attack_scenarios.py`: `test_atk12_actuator_hijack_and_tee_killswitch_defense` 구현
-  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: ATK-12 (12/12 Attacks Blocked) 통합
-- [ ] **10.5. 안전 무결성 기술 가이드 및 Reveal.js 세미나 슬라이드 제작**
-  - [ ] `docs/guides/07_functional_safety_and_emergency_killswitch.md` (ko/en)
-  - [ ] `presentations/guide_07_functional_safety_and_emergency_killswitch.html`
-  - [ ] `presentations/index.html` 슬라이드 허브 카드 추가
-- [ ] **10.6. Astro Starlight 기술 문서 동기화 및 65개 전체 테스트 검증**
-  - [ ] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
-  - [ ] 단위/통합 테스트 65개 및 공격 데모 12종 100% 검증 통과
+  - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 9 TEE 긴급 제동 킬스위치 아키텍처
+- [x] **10.2. Archify 기반 긴급 제동 및 페일세이프 다이어그램 구축 (`docs/diagrams/`)**
+  - [x] `safety_killswitch_architecture`: Secure World 물리 릴레이 격리 및 FIQ 인터럽트 아키텍처
+  - [x] `emergency_brake_sequence`: 클라우드 서명 E-Stop 및 Watchdog 만료 Safe Torque-Off 시퀀스
+- [x] **10.3. OP-TEE Safety Kill-Switch TA 및 안전 데몬 구현 (`apps/safety_agent/`)**
+  - [x] `apps/safety_agent/safety_killswitch.py`: Secure World 가상 릴레이 제어 및 Watchdog 하트비트 엔진
+  - [x] `apps/safety_agent/cloud_estop.py`: 관제 센터 서명 검증 기반 비상 정지 CLI
+- [x] **10.4. Red/Blue Team 신규 공격 시나리오 ATK-12 구축 및 검증**
+  - [x] `tests/test_attack_scenarios.py`: `test_atk12_actuator_hijack_and_tee_killswitch_defense` 구현
+  - [x] `scripts/run_attack_demo.sh` & `humanoid.sh`: ATK-12 (12/12 Attacks Blocked) 통합
+- [x] **10.5. 안전 무결성 기술 가이드 및 Reveal.js 세미나 슬라이드 제작**
+  - [x] `docs/guides/07_functional_safety_and_emergency_killswitch.md` (ko/en)
+  - [x] `presentations/guide_07_functional_safety_and_emergency_killswitch.html`
+  - [x] `presentations/index.html` 슬라이드 허브 카드 추가
+- [x] **10.6. Astro Starlight 기술 문서 동기화 및 65개 전체 테스트 검증**
+  - [x] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
+  - [x] 단위/통합 테스트 65개 및 공격 데모 12종 100% 검증 통과
 
 ---
 

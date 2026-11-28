@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07. 기능 안전과 Secure World 긴급 제동 킬스위치 — Humanoid Security Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #162035;
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --rose: #f43f5e;
+      --blue: #3b82f6;
+    }
+    .reveal {
+      font-family: 'Pretendard', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #2a0815 0%, #0b1120 75%);
+      color: #f1f5f9;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: none;
+    }
+    .reveal h1 { font-size: 2.5rem; color: #ffffff; }
+    .reveal h2 { font-size: 2.0rem; color: var(--rose); margin-bottom: 1.2rem; }
+    .reveal h3 { font-size: 1.5rem; color: var(--cyan); }
+    .reveal p, .reveal li {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .reveal ul { margin-left: 1.5rem; }
+    .reveal pre {
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.0rem;
+      line-height: 1.45;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .tag-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid var(--rose); }
+    .tag-cyan { background: rgba(0, 240, 255, 0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid var(--emerald); }
+    .card {
+      background: rgba(22, 32, 53, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin: 0.9rem 0;
+      text-align: left;
+    }
+    .card-border-rose { border-left: 4px solid var(--rose); }
+    .card-border-cyan { border-left: 4px solid var(--cyan); }
+    .card-border-emerald { border-left: 4px solid var(--emerald); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    .btn-link {
+      display: inline-block;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: white !important;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- SLIDE 1: Title -->
+      <section>
+        <span class="tag tag-rose">Phase 10 Safety Architecture</span>
+        <h1>기능 안전과 Secure World<br>긴급 제동 킬스위치</h1>
+        <p style="color: var(--cyan); font-weight: 600; margin-top: 1rem;">
+          ARM TrustZone 하드웨어 릴레이 격리, Secure Watchdog FIQ & Safe Torque-Off
+        </p>
+        <p style="font-size: 1.05rem; color: #94a3b8; margin-top: 2rem;">
+          Humanoid Security Platform Technical Seminar Series
+        </p>
+        <a href="index.html" class="btn-link">📋 발표자료 허브로 복귀</a>
+      </section>
+
+      <!-- SLIDE 2: Hazard Context -->
+      <section>
+        <span class="tag tag-rose">위협 분석</span>
+        <h2>소프트웨어 침해와 물리적 위협</h2>
+        <div class="grid-2">
+          <div class="card card-border-rose">
+            <h3 style="color: var(--rose);">액추에이터 탈취 (Actuator Hijack)</h3>
+            <p>루트킷이 리눅스 커널(Ring 0)을 장악하면 속도/토크 제한을 무시하고 관절 모터를 강제 폭주 명령함.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">100kg+ 로봇이 인간 작업자 방향으로 돌진할 위험 존재.</p>
+          </div>
+          <div class="card card-border-cyan">
+            <h3 style="color: var(--cyan);">소프트웨어 셧다운 무력화</h3>
+            <p>오염된 커널은 `sudo shutdown`이나 프로세스 킬 시그널을 무시하도록 후킹되어 있음.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">침해된 OS 스스로에게 비상 정지를 맡길 수 없음.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Hardware Power Isolation -->
+      <section>
+        <span class="tag tag-emerald">하드웨어 방어</span>
+        <h2>모터 전원 릴레이 물리 격리</h2>
+        <div class="card card-border-emerald">
+          <h3>Secure World 전용 GPIO 라인 배선</h3>
+          <p>모터 인버터 메인 전원(Relay VDD)은 오직 SoC의 TrustZone 전용 하드웨어 핀에만 연결됨.</p>
+          <pre><code class="language-text">[Linux Normal World] ---X (MMU Unmapped / Bus Blocked)
+[OP-TEE S-EL0 TA]   ---> [Secure GPIO Pin] ---> [Motor Power Relay (Active Low)]</code></pre>
+          <p style="font-size: 1.1rem; color: #cbd5e1;">
+            리눅스 루트 권한자가 `/dev/mem`을 조작해도 릴레이 핀 제어는 하드웨어 수준에서 원천 차단됨.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Secure Watchdog & STO -->
+      <section>
+        <span class="tag tag-rose">안전 감시</span>
+        <h2>Secure Watchdog & Safe Torque-Off</h2>
+        <div class="card card-border-rose">
+          <h3>200ms 무응답 시 자동 물리 단선</h3>
+          <p>Linux 안전 데몬은 100ms마다 fTPM PCR 10 무결성 증명과 함께 하트비트를 보고해야 함.</p>
+          <ul>
+            <li><strong>정상 상태</strong>: 증명 확인 후 Watchdog 타이머 200ms 후로 리셋.</li>
+            <li><strong>비정상/동결</strong>: 200ms 초과 시 하드웨어 Fast Interrupt (FIQ) 발생.</li>
+            <li><strong>즉시 조치</strong>: S-EL0 TA가 모터 릴레이 전원을 차단(Safe Torque-Off)하고 Linux 코어 정지.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Cryptographic E-Stop -->
+      <section>
+        <span class="tag tag-cyan">원격 관제</span>
+        <h2>암호학적 서명 원격 E-Stop</h2>
+        <div class="card card-border-cyan">
+          <h3>재전송 및 스푸핑 방어 E-Stop</h3>
+          <pre><code class="language-python"># Fleet Dispatcher Signed E-Stop Bundle
+bundle = {
+  "command": "EMERGENCY_STOP_ALL_JOINTS",
+  "nonce": "88ce76d1-36af-4f73-8532-d3cdef9a875a",
+  "signature": "HMAC_SHA256(AuthoritySecret, cmd:nonce)"
+}</code></pre>
+          <p style="font-size: 1.1rem; color: var(--emerald);">
+            ✓ OP-TEE가 리눅스 우회 후 서명 및 신선도 직통 검증 (<50ms 내 전원 차단).
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Verification & ATK-12 -->
+      <section>
+        <span class="tag tag-rose">공격 실증</span>
+        <h2>ATK-12 액추에이터 탈취 방어</h2>
+        <div class="card card-border-rose">
+          <h3 style="color: var(--rose);">Red Team Attack</h3>
+          <p>커널 후킹으로 하트비트 프리징 및 관절 모터 폭주 명령 주입 시도.</p>
+        </div>
+        <div class="card card-border-emerald">
+          <h3 style="color: var(--emerald);">Blue Team Defense</h3>
+          <p>Secure Watchdog 만료로 물리 릴레이 단선, 모터 Safe Torque-Off 진입 (BLOCKED).</p>
+        </div>
+        <pre><code class="language-bash">./humanoid.sh attack
+# Result: 12 / 12 Attacks Blocked (100% Defense)</code></pre>
+      </section>
+
+      <!-- SLIDE 7: Summary -->
+      <section>
+        <span class="tag tag-emerald">결론</span>
+        <h2>기능 안전 및 보안 융합 요약</h2>
+        <ul>
+          <li><strong>보안 침해의 물리적 영향 격리</strong>: 커널이 뚫려도 모터 폭주 차단.</li>
+          <li><strong>Fail-Safe 기본 원칙</strong>: 능동 신호 상실 시 안전 상태(STO)로 자동 전이.</li>
+          <li><strong>국제 안전 표준 준수</strong>: ISO 13849 / IEC 61508 SIL3 및 ISO/SAE 21434 부합.</li>
+        </ul>
+        <div style="margin-top: 2rem;">
+          <a href="index.html" class="btn-link">📋 전체 발표자료 허브로 복귀</a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      plugins: [ RevealHighlight ]
+    });
+  </script>
+</body>
+</html>

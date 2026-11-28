@@ -191,3 +191,41 @@ NVIDIA Jetson Linux R39.2.1 (JetPack 7.2.1, Tegra234 Orin / Tegra264 Thor) 공�
 2. **Dual-Sign Storage & Kernel Pipeline**:
    - `dm-verity` Root Hash 및 커널 모듈(`.ko`)에 대해 고전 RSA-3072 서명과 격자 기반 ML-DSA-65 서명을 듀얼 생성.
    - 단일 서명 알고리즘 침해 발생 시에도 플랫폼 무결성 유지 보장.
+
+---
+
+## 9. 기능 안전 및 Secure World 긴급 제동 킬스위치 아키텍처 (Fail-Safe Kill-Switch)
+
+본 플랫폼은 소프트웨어 침해(Kernel Rootkit, eBPF Hijack)가 로봇 관절 모터의 물리적 폭주로 이어지는 것을 원천 차단하기 위해 **하드웨어 수준의 Secure World 킬스위치 아키텍처**를 적용함:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Functional Safety & Secure World Emergency Kill-Switch              |
++-----------------------------------------------------------------------------------+
+| [Normal World (Linux OS)]                                                         |
+|   - Control App -> CAN/EtherCAT Actuator Driver -> Motor Inverter (Command Data)  |
+|   - Safety Heartbeat Daemon -> Pings Secure World Watchdog every 100ms            |
+|   ! IF KERNEL COMPROMISED: Hacker issues full-torque collision command            |
++-----------------------------------------------------------------------------------+
+|     | (SMC / TEE Interface)                         | (Hardware Secure Line)      |
+|     v                                               v                             |
++-----------------------------------------------------------------------------------+
+| [Secure World (OP-TEE OS & TrustZone Hardware)]                                  |
+|   - Trusted App: 'safety_killswitch_ta' (Isolated S-EL0 Enclave)                  |
+|   - Hardware Secure Watchdog: 200ms Timeout Detection                             |
+|   - Cloud E-Stop Verifier: Verifies Ed25519/ECDSA Signature on Emergency Frames    |
+|   - Physical Actuator Relay Controller (Secure GPIO / Hardware FIQ Interrupt)     |
++-----------------------------------------------------------------------------------+
+|     | (Hardware Power Cut - Active Low Safe State)                                |
+|     v                                                                             |
+| [Physical Motor Power Relay] ===[POWER CUT]===> [Actuators: Safe Torque-Off (STO)]|
++-----------------------------------------------------------------------------------+
+```
+
+1. **물리 릴레이 전원선 하드웨어 격리 (Physical Power Isolation)**:
+   - 관절 모터의 전원 공급선(Relay VDD) 제어 핀은 SoC의 보안 전용 GPIO 라인에 직접 배선되며, 오직 ARM TrustZone Secure World(S-EL0 TA)에서만 제어 가능함.
+   - Normal World의 Linux 커널이 완전히 장악되더라도 릴레이를 다시 연결할 수 없음.
+2. **Secure Watchdog 및 Safe Torque-Off (STO)**:
+   - Linux 커널의 안전 데몬이 정상 무결성(fTPM PCR 10 불변성 증명)과 함께 100ms 주기로 하트비트를 보내지 못하면, OP-TEE 내부 하드웨어 타이머가 200ms 후 만료되어 Fast Interrupt(FIQ)를 발생시키고 모터 전원을 즉각 차단함.
+3. **암호화 서명 원격 비상 정지 (Cryptographically Signed E-Stop)**:
+   - 관제 센터는 관제 CA의 서명과 신선한 Nonce를 포함한 비상 정지 패킷을 전송하여, 네트워크 스푸핑 공격자의 가짜 비상 정지나 방해 공작을 배제하고 즉각적인 물리 제동을 실행함 (`ATK-12`).

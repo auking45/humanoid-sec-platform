@@ -153,6 +153,12 @@ DOC_MAPPINGS_KO = [
         "title": "06. 양자 내성 암호(PQC)와 하이브리드 전환: 내일의 양자 공격 대비",
         "description": "쇼어 알고리즘과 HNDL 위협, NIST FIPS 203 (ML-KEM-768) 하이브리드 키 교환, FIPS 204 (ML-DSA-65) 듀얼 서명",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "07_functional_safety_and_emergency_killswitch.md"),
+        "dest": "guides/07-functional-safety-and-emergency-killswitch.md",
+        "title": "07. 기능 안전과 Secure World 긴급 제동 킬스위치: 모터 폭주 방어",
+        "description": "액추에이터 탈취 위협, OP-TEE 전용 Secure GPIO 릴레이 물리 격리, Watchdog FIQ 및 Safe Torque-Off",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -289,6 +295,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "06-post-quantum-cryptography-pqc.md"),
         "title": "06. Post-Quantum Cryptography & Hybrid Migration: Preparing for Quantum Threats",
         "description": "Shor's algorithm and HNDL threats, NIST FIPS 203 (ML-KEM-768) hybrid key exchange, and FIPS 204 (ML-DSA-65) dual signatures",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "07_functional_safety_and_emergency_killswitch.md"),
+        "dest": os.path.join("en", "guides", "07-functional-safety-and-emergency-killswitch.md"),
+        "title": "07. Functional Safety & Secure World Emergency Kill-Switch: Joint Actuator Protection",
+        "description": "Actuator hijacking threats, OP-TEE isolated Secure GPIO relays, Watchdog FIQs, and Safe Torque-Off",
     },
 ]
 
