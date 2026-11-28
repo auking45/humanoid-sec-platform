@@ -254,6 +254,29 @@
   - [x] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
   - [x] 단위/통합 테스트 65개 및 공격 데모 12종 100% 검증 통과
 
+### Phase 11: A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 복구 시스템
+- [ ] **11.1. A/B OTA & RPMB 아키텍처 및 요구사항 설계 (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: `SRD-OTA-001`~`003` 명세 추가
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: 펌웨어 다운그레이드 및 벽돌화 위협 모델링
+  - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 10 A/B 슬롯 및 RPMB 롤백 방지 아키텍처
+- [ ] **11.2. Archify 기반 A/B OTA 및 RPMB 시각화 다이어그램 구축 (`docs/diagrams/`)**
+  - [ ] `ota_ab_slot_fallback`: A/B 슬롯 부팅 카운터 관리 및 3회 실패 시 자동 폴백 시퀀스
+  - [ ] `ota_rpmb_anti_rollback`: eMMC RPMB 모노토닉 SVN 카운터 검증 및 다운그레이드 거절 흐름도
+- [ ] **11.3. A/B 슬롯 관리자 및 eMMC RPMB 롤백 방지 엔진 구현 (`apps/ota_agent/`)**
+  - [ ] `apps/ota_agent/ab_slot_manager.py`: A/B 슬롯 상태 머신(`active`, `trial`, `successful`) 및 부팅 카운터 관리
+  - [ ] `apps/ota_agent/rpmb_rollback_engine.py`: OP-TEE RPMB 보안 스토리지 모노토닉 SVN 카운터 검증기
+  - [ ] `apps/ota_agent/ota_package_verifier.py`: Dual-Signed (RSA-3072 + ML-DSA-65) OTA 번들 검증/스테이징
+- [ ] **11.4. Red/Blue Team 신규 공격 시나리오 ATK-13 구축 및 검증**
+  - [ ] `tests/test_attack_scenarios.py`: `test_atk13_firmware_downgrade_and_ab_fallback_defense` 구현
+  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: ATK-13 (13/13 Attacks Blocked) 반영
+- [ ] **11.5. A/B OTA 및 안티롤백 기술 입문 가이드 및 Reveal.js 세미나 슬라이드 제작**
+  - [ ] `docs/guides/08_secure_ab_ota_and_anti_rollback.md` (ko/en)
+  - [ ] `presentations/guide_08_secure_ab_ota_and_anti_rollback.html`
+  - [ ] `presentations/index.html` 슬라이드 포털 카드 추가
+- [ ] **11.6. Astro Starlight 기술 문서 포털 동기화 및 66개 전체 테스트 검증**
+  - [ ] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
+  - [ ] 전체 단위/통합 테스트 66개 및 공격 시뮬레이션 13종 100% 통과 확인
+
 ---
 
 ## 📝 변경 기록 (Changelog)

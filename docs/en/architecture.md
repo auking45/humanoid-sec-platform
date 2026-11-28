@@ -225,3 +225,37 @@ To eliminate the existential risk of a software compromise (Kernel Rootkit, eBPF
 3. **Cryptographically Signed Cloud E-Stop**:
    - Fleet dispatch centers issue signed emergency stop frames directly processed within OP-TEE, executing physical torque-off within 50ms and preventing rogue command spoofing (`ATK-12`).
 
+---
+
+## 10. Secure A/B Dual-Slot OTA & eMMC RPMB Anti-Rollback Architecture
+
+To ensure hitless, crash-resilient updates and prevent downgrade attacks on fleet robots, the platform employs an **A/B Dual-Slot Partitioning and Hardware RPMB Anti-Rollback Architecture**:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Secure A/B OTA & eMMC RPMB Anti-Rollback Architecture               |
++-----------------------------------------------------------------------------------+
+| [eMMC / UFS Storage Partition Layout]                                             |
+|   - Slot A : [Kernel Image A] + [EROFS dm-verity Rootfs A (Active, Boot Count: 0)]|
+|   - Slot B : [Kernel Image B] + [EROFS dm-verity Rootfs B (Updating / Standby)]   |
+|   - Persistent Shared Overlay : [Config / Joint Calibration Data]                 |
++-----------------------------------------------------------------------------------+
+|     ^                                               ^                             |
+|     | (TF-A / Bootloader Boot Slot Arbiter)         | (Monotonic SVN Check)       |
++-----------------------------------------------------------------------------------+
+| [Secure World (OP-TEE & eMMC RPMB Hardware)]                                      |
+|   - RPMB Trusted Storage: Replay-Protected Monotonic Counter (SVN = 2)           |
+|   - Anti-Rollback Engine: If OTA Package SVN < RPMB_SVN -> REJECT FLASHING        |
+|   - Boot Watchdog: If New Slot panics 3 times -> Fallback to Last-Known-Good Slot|
++-----------------------------------------------------------------------------------+
+```
+
+1. **Hitless A/B Flashing & Automatic Fallback**:
+   - New images are staged onto the inactive partition (`Slot B`) while `Slot A` runs live without interruption.
+   - Upon reboot, TF-A/bootloader checks the trial counter (max 3 tries). If the new image causes a bootloop or dm-verity corruption, the bootloader automatically reverts to `Slot A`.
+2. **eMMC RPMB Monotonic Anti-Rollback Protection**:
+   - The on-chip Replay-Protected Memory Block (RPMB) maintains an authenticated monotonic counter (Security Version Number, SVN).
+   - Any OTA package bearing an SVN lower than the hardware monotonic register is rejected prior to flash writing, blocking malicious downgrades to vulnerable signed kernels (`ATK-13`).
+3. **Dual-Signed OTA Bundle Packaging**:
+   - Updates are encapsulated in a dual-signature container (RSA-3072 + ML-DSA-65), verified end-to-end within Secure World before partition staging.
+

@@ -254,6 +254,29 @@
   - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
   - [x] Verify 100% pass across all 65 unit/integration tests and attack scenarios
 
+### Phase 11: Secure A/B Dual-Slot OTA & eMMC RPMB Anti-Rollback Architecture
+- [ ] **11.1. A/B OTA & RPMB Architecture & Requirements (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: Add `SRD-OTA-001`~`003` specifications
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Model downgrade attacks and bricking hazards
+  - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 10 A/B Partitioning and RPMB Anti-Rollback Architecture
+- [ ] **11.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [ ] `ota_ab_slot_fallback`: A/B trial counter management and 3-strike automatic boot fallback sequence
+  - [ ] `ota_rpmb_anti_rollback`: eMMC RPMB monotonic SVN validation and downgrade rejection flowchart
+- [ ] **11.3. A/B Slot Manager & eMMC RPMB Anti-Rollback Engine (`apps/ota_agent/`)**
+  - [ ] `apps/ota_agent/ab_slot_manager.py`: A/B slot state machine (`active`, `trial`, `successful`) and boot counter
+  - [ ] `apps/ota_agent/rpmb_rollback_engine.py`: OP-TEE RPMB secure monotonic SVN counter verifier
+  - [ ] `apps/ota_agent/ota_package_verifier.py`: Dual-Signed (RSA-3072 + ML-DSA-65) OTA bundle validation and staging
+- [ ] **11.4. Red/Blue Team ATK-13 Attack Scenario & Automated Verification**
+  - [ ] `tests/test_attack_scenarios.py`: Implement `test_atk13_firmware_downgrade_and_ab_fallback_defense`
+  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: Integrate ATK-13 (13/13 Attacks Blocked)
+- [ ] **11.5. A/B OTA Technology Guide & Reveal.js Presentation Deck**
+  - [ ] `docs/guides/08_secure_ab_ota_and_anti_rollback.md` (ko/en)
+  - [ ] `presentations/guide_08_secure_ab_ota_and_anti_rollback.html`
+  - [ ] `presentations/index.html` update portal card for guide 08
+- [ ] **11.6. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [ ] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [ ] Verify 100% pass across all 66 unit/integration tests and attack scenarios
+
 ---
 
 ## 📝 Changelog

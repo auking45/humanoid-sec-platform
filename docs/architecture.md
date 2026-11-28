@@ -227,3 +227,37 @@ NVIDIA Jetson Linux R39.2.1 (JetPack 7.2.1, Tegra234 Orin / Tegra264 Thor) 공�
 3. **암호화 서명 원격 비상 정지 (Cryptographically Signed E-Stop)**:
    - 관제 센터는 관제 CA의 서명과 신선한 Nonce를 포함한 비상 정지 패킷을 전송하여, 네트워크 스푸핑 공격자의 가짜 비상 정지나 방해 공작을 배제하고 즉각적인 물리 제동을 실행함 (`ATK-12`).
 
+---
+
+## 10. A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 아키텍처 (Secure A/B OTA & Rollback Defense)
+
+원격지 휴머노이드 로봇의 무중단 펌웨어 갱신과 다운그레이드 방어를 위해 **A/B 듀얼 파티션 및 하드웨어 RPMB 롤백 방지 아키텍처**를 구축함:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Secure A/B OTA & eMMC RPMB Anti-Rollback Architecture               |
++-----------------------------------------------------------------------------------+
+| [eMMC / UFS Storage Partition Layout]                                             |
+|   - Slot A : [Kernel Image A] + [EROFS dm-verity Rootfs A (Active, Boot Count: 0)]|
+|   - Slot B : [Kernel Image B] + [EROFS dm-verity Rootfs B (Updating / Standby)]   |
+|   - Persistent Shared Overlay : [Config / Joint Calibration Data]                 |
++-----------------------------------------------------------------------------------+
+|     ^                                               ^                             |
+|     | (TF-A / Bootloader Boot Slot Arbiter)         | (Monotonic SVN Check)       |
++-----------------------------------------------------------------------------------+
+| [Secure World (OP-TEE & eMMC RPMB Hardware)]                                      |
+|   - RPMB Trusted Storage: Replay-Protected Monotonic Counter (SVN = 2)           |
+|   - Anti-Rollback Engine: If OTA Package SVN < RPMB_SVN -> REJECT FLASHING        |
+|   - Boot Watchdog: If New Slot panics 3 times -> Fallback to Last-Known-Good Slot|
++-----------------------------------------------------------------------------------+
+```
+
+1. **A/B 듀얼 슬롯 무중단 플래싱 및 자동 복구 (Hitless A/B Update & Auto-Fallback)**:
+   - 가동 중인 `Slot A`를 중단하지 않고 백그라운드에서 신규 이미지를 `Slot B`에 기록.
+   - 재부팅 시 TF-A/부트로더는 `boot_successful` 플래그가 설정되지 않은 신규 슬롯의 부팅 시도 횟수를 차감하며, 3회 연속 실패 시 자동으로 이전 정상 슬롯(`Slot A`)으로 부팅 방향을 롤백함.
+2. **eMMC RPMB 모노토닉 하드웨어 안티롤백 (Monotonic SVN Protection)**:
+   - 플래시 칩 내부의 Replay-Protected Memory Block(RPMB)은 Secure World 비밀키(MAC) 없이는 기록/수정이 불가능함.
+   - 펌웨어 버전(Security Version Number)이 RPMB의 기록값보다 낮으면 정당한 제조사 서명이 있더라도 플래싱을 원천 차단함 (`ATK-13`).
+3. **Dual-Signature OTA 번들 배포**:
+   - 패키지는 RSA-3072 및 PQC ML-DSA-65 듀얼 서명 컨테이너(`ota_payload.tar.dual.sig`)로 캡슐화되어 무결성이 100% 검증된 경우에만 슬롯 쓰기가 진행됨.
+
