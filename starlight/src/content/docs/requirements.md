@@ -22,6 +22,7 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 - `SRD-MEAS-xxx`: 런타임 측정(IMA) 및 원격 증명(Remote Attestation) 요구사항
 - `SRD-HSM-xxx`: 키 계층, HSM(SoftHSMv2) 및 무평문 키(Zero-Plaintext) 요구사항
 - `SRD-COMM-xxx`: Secure World 연동 mTLS 보안 통신 요구사항
+- `SRD-PQC-xxx`: 양자 내성 암호(PQC) 및 하이브리드 키 교환/서명 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -100,7 +101,17 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 
 ---
 
-### 2.8. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.9. 양자 내성 암호 및 하이브리드 보안 (`SRD-PQC`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :--- :| :--- | :--- | :---: |
+| **SRD-PQC-001** | Hybrid Quantum-Safe TLS 1.3 키 교환 | **MUST** | 로봇-클라우드 간 mTLS 통신은 고전 ECDH(X25519)와 양자 내성 KEM(ML-KEM-768 / Kyber768)을 결합한 하이브리드 키 교환을 수행하여 HNDL 공격 방어. | 도청 패킷에 대해 고전 키 유출 가정 시에도 세션 암호문 복호화 불가 검증. | `tests/test_attack_scenarios.py` (`ATK-11`), `tests/test_secure_mtls.py` |
+| **SRD-PQC-002** | Dual-Verification 펌웨어 및 스토리지 서명 | **MUST** | dm-verity Roothash 및 커널 모듈에 대해 고전 서명(RSA-3072)과 격자 기반 양자 서명(ML-DSA-65 / Dilithium3)을 동시 인가하는 이중 서명 구조 강제. | 두 서명 중 하나라도 위조/누락 시 마운트 및 모듈 적재 즉시 거절. | `tests/test_attack_scenarios.py`, `keys_hsm/sign_helper.sh` |
+| **SRD-PQC-003** | 양자 내성 런타임 증명 (PQC Attestation) | **SHOULD** | fTPM PCR 10 해시 로그 및 Quote 페이로드를 양자 내성 서명 알고리즘으로 캡슐화하여 클라우드 검증 서버로 안전하게 바인딩. | PQC 서명 기반 Attestation 번들 검증 성공 확인. | `tests/test_secure_mtls.py` |
+
+---
+
+### 2.10. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

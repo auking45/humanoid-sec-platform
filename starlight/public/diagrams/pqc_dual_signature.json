@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Post-Quantum Dual-Signature Pipeline for Storage and Firmware",
+    "subtitle": "Dual Cryptographic Verification: Classical RSA-3072 (SoftHSM) + Post-Quantum ML-DSA-65 (Dilithium3)",
+    "output": "docs/diagrams/pqc_dual_signature.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "raw_artifact", "type": "frontend", "label": "Target Artifact", "sublabel": "Kernel Module (.ko) / dm-verity Roothash", "pos": [80, 120], "size": [220, 60], "tag": "Unsigned Target" },
+    { "id": "hsm_signer", "type": "security", "label": "Classical Signer (SoftHSMv2)", "sublabel": "RSA-3072 / SHA-256 In-Token C_Sign", "pos": [380, 60], "size": [230, 60], "tag": "FIPS 186-4" },
+    { "id": "pqc_signer", "type": "security", "label": "PQC Signer (ML-DSA-65)", "sublabel": "NIST FIPS 204 Lattice Digital Signature", "pos": [380, 180], "size": [230, 60], "tag": "FIPS 204" },
+    { "id": "dual_bundle", "type": "database", "label": "Dual-Signed Authentication Container", "sublabel": "Payload + [Sig_RSA (384B) | Sig_PQC (3.3KB)]", "pos": [700, 120], "size": [240, 60], "tag": "Quantum-Resistant" },
+
+    { "id": "kernel_verifier", "type": "backend", "label": "Kernel / Storage Gatekeeper", "sublabel": "Linux Module Loader / dm-verity Subsystem", "pos": [380, 360], "size": [230, 60], "tag": "Dual-Check Policy" },
+    { "id": "classical_check", "type": "backend", "label": "Pass 1: Verify RSA-3072", "sublabel": "Validates against SoC eFuse / SoftHSM Cert", "pos": [700, 310], "size": [240, 50], "tag": "Classical Trust" },
+    { "id": "pqc_check", "type": "security", "label": "Pass 2: Verify ML-DSA-65", "sublabel": "Validates against Lattice PQC Public Key", "pos": [700, 410], "size": [240, 50], "tag": "Quantum Trust" },
+    { "id": "execution_grant", "type": "frontend", "label": "Immutable Mount / Insmod Allowed", "sublabel": "System Boots & Rootfs Mounts Safely", "pos": [1020, 360], "size": [210, 60], "tag": "EXECUTION GRANTED" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Offline Cryptographic Signing Authority (Zero Plaintext Keys)", "wraps": ["raw_artifact", "hsm_signer", "pqc_signer", "dual_bundle"] },
+    { "kind": "region", "label": "Runtime Kernel Verification Engine (Dual-Verification Policy)", "wraps": ["kernel_verifier", "classical_check", "pqc_check", "execution_grant"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "raw_artifact", "to": "hsm_signer", "label": "Generate SHA-256 digest" },
+    { "id": "c2", "from": "raw_artifact", "to": "pqc_signer", "label": "Generate lattice matrix digest" },
+    { "id": "c3", "from": "hsm_signer", "to": "dual_bundle", "label": "Append RSA-3072 signature", "variant": "emphasis" },
+    { "id": "c4", "from": "pqc_signer", "to": "dual_bundle", "label": "Append ML-DSA-65 signature", "variant": "security" },
+
+    { "id": "c5", "from": "dual_bundle", "to": "kernel_verifier", "label": "Load signed container into kernel", "variant": "emphasis" },
+    { "id": "c6", "from": "kernel_verifier", "to": "classical_check", "label": "Check 1: RSA Signature valid?" },
+    { "id": "c7", "from": "kernel_verifier", "to": "pqc_check", "label": "Check 2: ML-DSA Signature valid?", "variant": "security" },
+    { "id": "c8", "from": "classical_check", "to": "execution_grant", "label": "OK" },
+    { "id": "c9", "from": "pqc_check", "to": "execution_grant", "label": "OK (Both MUST Pass)", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Dual Verification Guarantee",
+      "items": [
+        "Neither classical failure nor quantum forgery alone can compromise the system",
+        "If quantum computers forge RSA-3072, ML-DSA-65 blocks unauthorized execution",
+        "If a zero-day is found in lattice math, RSA-3072 prevents unauthorized execution"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Embedded Storage Impact",
+      "items": [
+        "ML-DSA-65 signature size is ~3,309 bytes; perfectly fits in EROFS metadata blocks and ELF headers",
+        "Verification latency on ARM Cortex-A57 is < 1.2ms per block, maintaining seamless boot times"
+      ]
+    }
+  ]
+}

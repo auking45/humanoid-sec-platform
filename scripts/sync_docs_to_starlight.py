@@ -147,6 +147,12 @@ DOC_MAPPINGS_KO = [
         "title": "05. 런타임 원격 증명과 mTLS: 로봇과 클라우드의 상호 신뢰 구축",
         "description": "원격지 로봇 제로 트러스트, Linux IMA 바이너리 측정, fTPM PCR 10 해시 연쇄, Nonce 챌린지 및 mTLS 1.3",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "06_post_quantum_cryptography_pqc.md"),
+        "dest": "guides/06-post-quantum-cryptography-pqc.md",
+        "title": "06. 양자 내성 암호(PQC)와 하이브리드 전환: 내일의 양자 공격 대비",
+        "description": "쇼어 알고리즘과 HNDL 위협, NIST FIPS 203 (ML-KEM-768) 하이브리드 키 교환, FIPS 204 (ML-DSA-65) 듀얼 서명",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -277,6 +283,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "05-runtime-attestation-and-mtls.md"),
         "title": "05. Runtime Attestation & mTLS: Building Zero-Trust Between Robots and Cloud",
         "description": "Zero-trust fleet authentication, Linux IMA binary measurement, fTPM PCR 10 hash chaining, and nonce challenges",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "06_post_quantum_cryptography_pqc.md"),
+        "dest": os.path.join("en", "guides", "06-post-quantum-cryptography-pqc.md"),
+        "title": "06. Post-Quantum Cryptography & Hybrid Migration: Preparing for Quantum Threats",
+        "description": "Shor's algorithm and HNDL threats, NIST FIPS 203 (ML-KEM-768) hybrid key exchange, and FIPS 204 (ML-DSA-65) dual signatures",
     },
 ]
 

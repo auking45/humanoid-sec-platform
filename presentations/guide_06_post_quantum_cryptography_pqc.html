@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06. 양자 내성 암호(PQC)와 하이브리드 전환 — Humanoid Security Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #162035;
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --violet: #8b5cf6;
+    }
+    .reveal {
+      font-family: 'Pretendard', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0b1120 75%);
+      color: #f1f5f9;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: none;
+    }
+    .reveal h1 { font-size: 2.5rem; color: #ffffff; }
+    .reveal h2 { font-size: 2.0rem; color: var(--cyan); margin-bottom: 1.2rem; }
+    .reveal h3 { font-size: 1.5rem; color: var(--emerald); }
+    .reveal p, .reveal li {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .reveal ul { margin-left: 1.5rem; }
+    .reveal pre {
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.0rem;
+      line-height: 1.45;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .tag-cyan { background: rgba(0, 240, 255, 0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+    .tag-violet { background: rgba(139, 92, 246, 0.15); color: var(--violet); border: 1px solid var(--violet); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid var(--emerald); }
+    .card {
+      background: rgba(22, 32, 53, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin: 0.9rem 0;
+      text-align: left;
+    }
+    .card-border-cyan { border-left: 4px solid var(--cyan); }
+    .card-border-violet { border-left: 4px solid var(--violet); }
+    .card-border-red { border-left: 4px solid var(--red); }
+    .card-border-emerald { border-left: 4px solid var(--emerald); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    .btn-link {
+      display: inline-block;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      color: white !important;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- SLIDE 1: Title -->
+      <section>
+        <span class="tag tag-violet">Phase 9 Security Guide</span>
+        <h1>양자 내성 암호(PQC)와<br>하이브리드 보안 전환</h1>
+        <p style="color: var(--cyan); font-weight: 600; margin-top: 1rem;">
+          NIST FIPS 203 (ML-KEM-768) & FIPS 204 (ML-DSA-65) 기반 로봇 보안
+        </p>
+        <p style="font-size: 1.05rem; color: #94a3b8; margin-top: 2rem;">
+          Humanoid Security Platform Technical Seminar Series
+        </p>
+        <a href="index.html" class="btn-link">📋 발표자료 허브로 복귀</a>
+      </section>
+
+      <!-- SLIDE 2: Problem Definition -->
+      <section>
+        <span class="tag tag-cyan">위협 분석</span>
+        <h2>쇼어 알고리즘과 HNDL 위협</h2>
+        <div class="grid-2">
+          <div class="card card-border-red">
+            <h3 style="color: var(--red);">Shor 알고리즘의 위협</h3>
+            <p>양자 컴퓨터(CRQC)는 $O((\log N)^3)$ 다항 시간에 RSA 소인수분해 및 ECC 이산대수를 무력화함.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">RSA-3072, ECC P-256, X25519가 모두 붕괴 대상임.</p>
+          </div>
+          <div class="card card-border-violet">
+            <h3 style="color: var(--violet);">Harvest Now, Decrypt Later</h3>
+            <p>오늘 전송되는 암호화 트래픽을 도청 및 대용량 보관한 뒤, 미래 양자 컴퓨터로 일괄 해독함.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">10년 이상 운용되는 로봇 텔레메트리는 당장 PQC가 필수임.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: NIST FIPS 203 & 204 -->
+      <section>
+        <span class="tag tag-emerald">표준 규격</span>
+        <h2>NIST 격자 기반 양자 내성 암호</h2>
+        <div class="card card-border-cyan">
+          <h3>FIPS 203: ML-KEM-768 (Key Encapsulation)</h3>
+          <p>모듈 격자 상의 LWE 문제를 기반으로 대칭키(공유 비밀)를 안전하게 교환함.</p>
+          <p style="font-family: 'JetBrains Mono'; font-size: 0.95rem; color: var(--cyan);">
+            Public Key: 1,184 Bytes | Ciphertext: 1,088 Bytes | Shared Secret: 32 Bytes
+          </p>
+        </div>
+        <div class="card card-border-violet">
+          <h3>FIPS 204: ML-DSA-65 (Digital Signature)</h3>
+          <p>모듈 격자 기반 전자서명으로 부트 펌웨어 및 커널 이미지 무결성을 보장함.</p>
+          <p style="font-family: 'JetBrains Mono'; font-size: 0.95rem; color: var(--violet);">
+            Public Key: 1,952 Bytes | Signature: 3,309 Bytes | Secret Key: 4,032 Bytes
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Hybrid TLS 1.3 Key Exchange -->
+      <section>
+        <span class="tag tag-cyan">하이브리드 프로토콜</span>
+        <h2>X25519 + ML-KEM-768 키 교환</h2>
+        <div class="card card-border-emerald">
+          <h3>Both-or-Nothing 안전성 보장</h3>
+          <p>고전 타원곡선(X25519)과 양자 격자(ML-KEM-768)의 공유 비밀을 결합함:</p>
+          <pre><code class="language-python"># HKDF-Extract-and-Expand 기반 마스터 키 유도
+Master_Secret = HKDF_SHA384(ECDH_Secret || KEM_Secret)</code></pre>
+          <p style="font-size: 1.1rem; color: #cbd5e1;">
+            둘 중 하나의 알고리즘이 미래에 뚫리더라도 전체 세션 보안은 완벽하게 유지됨.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Dual-Signature Container -->
+      <section>
+        <span class="tag tag-violet">무결성 검증</span>
+        <h2>듀얼 서명(Dual-Signature) 컨테이너</h2>
+        <div class="card card-border-cyan">
+          <h3>RSA-3072 & ML-DSA-65 AND 게이트 검증</h3>
+          <p>서명 파일은 16바이트 표준 헤더와 두 개의 서명 페이로드로 구성됨:</p>
+          <pre><code class="language-text">[Header: 'PQDS' (4B) | Ver: 0x0001 (2B) | Classic Len (4B) | PQC Len (4B)]
+[RSA-3072 Sig (384B)] + [ML-DSA-65 Sig (3,309B)]</code></pre>
+          <p style="font-size: 1.1rem; color: var(--emerald);">
+            ✓ 검증 규칙: RSA-3072 검증 성공 AND ML-DSA-65 검증 성공 필수!
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Red/Blue Team Verification -->
+      <section>
+        <span class="tag tag-emerald">실증 검증</span>
+        <h2>ATK-11 양자 공격 시나리오 차단</h2>
+        <div class="card card-border-red">
+          <h3 style="color: var(--red);">Red Team Attack</h3>
+          <p>고전 X25519 트래픽을 가상 쇼어 양자 알고리즘으로 풀어 비밀키 추출 시도.</p>
+        </div>
+        <div class="card card-border-emerald">
+          <h3 style="color: var(--emerald);">Blue Team Defense</h3>
+          <p>ML-KEM-768 격자 LWE 난제로 인해 마스터 키 복원 실패 (BLOCKED).</p>
+        </div>
+        <pre><code class="language-bash">./humanoid.sh attack
+# Result: 11 / 11 Attacks Blocked (100% Defense)</code></pre>
+      </section>
+
+      <!-- SLIDE 7: Conclusion -->
+      <section>
+        <span class="tag tag-violet">마무리</span>
+        <h2>PQC 적용 요약 및 로드맵</h2>
+        <ul>
+          <li><strong>HNDL 위험 원천 차단</strong>: 오늘 캡처된 텔레메트리도 미래에 해독 불가능.</li>
+          <li><strong>듀얼 서명 부팅 보장</strong>: 고전/양자 공격 모두에 대해 안전한 L4T 커널 보호.</li>
+          <li><strong>Zero Plaintext Key 원칙 준수</strong>: 비밀키는 격리 스토리지에서만 취급.</li>
+        </ul>
+        <div style="margin-top: 2rem;">
+          <a href="index.html" class="btn-link">📋 전체 발표자료 허브로 복귀</a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      plugins: [ RevealHighlight ]
+    });
+  </script>
+</body>
+</html>

@@ -156,3 +156,36 @@ Implements the official NVIDIA Jetson Linux R39.2.1 (JetPack 7.2.1, Tegra234 Ori
 | **Persistent Storage** | Virtual RPMB Socket (OP-TEE `tee-supplicant`) | Emulates eMMC RPMB hardware partition |
 | **Networking** | User-net (`hostfwd=tcp::2222-:22,tcp::8443-:8443`) | Forwards SSH debug and mTLS verification ports |
 | **Serial Console** | PL011 UART0 (Normal), UART1 (OP-TEE Console) | Dedicated channels for automated test log capture |
+
+---
+
+## 8. Post-Quantum Hybrid Cryptography Architecture
+
+This platform integrates NIST post-quantum cryptographic standards (FIPS 203 ML-KEM and FIPS 204 ML-DSA) via a **Hybrid Post-Quantum Architecture**:
+
+```text
++-----------------------------------------------------------------------------------+
+|                  Humanoid Post-Quantum Cryptography Architecture                  |
++-----------------------------------------------------------------------------------+
+|  [Layer 1: Communication Security (Hybrid mTLS)]                                  |
+|    - Protocol: TLS 1.3 with Hybrid Key Encapsulation (X25519 + ML-KEM-768)        |
+|    - Defense : Defeats Harvest Now, Decrypt Later (HNDL) wireless wiretapping     |
+|    - Shared Secret = HKDF-Extract-and-Expand(ECDH_Secret || KEM_Secret)           |
++-----------------------------------------------------------------------------------+
+|  [Layer 2: Storage & Firmware Integrity (Dual-Verification)]                      |
+|    - Primary Signer  : RSA-3072 / SHA-256 (SoftHSMv2 PKCS#11 In-Token)            |
+|    - PQC Signer      : ML-DSA-65 (Dilithium3 Lattice-based Digital Signature)     |
+|    - Verification    : Dual-Sign Policy (Requires both Classical and PQC valid)   |
++-----------------------------------------------------------------------------------+
+|  [Layer 3: Runtime Attestation (PQC Bound Evidence)]                             |
+|    - Root of Trust   : fTPM PCR 10 (Kernel/App Measurement Chaining)              |
+|    - Quote Packaging : TPM Quote + PQC Signature Envelope -> Cloud Verifier       |
++-----------------------------------------------------------------------------------+
+```
+
+1. **Hybrid Key Encapsulation**:
+   - Robot edge client and cloud fleet server negotiate combined ephemeral keys: classical ECDH (X25519) + ML-KEM-768.
+   - Session keys are derived via HKDF over both shared secrets; compromise of discrete log preserves confidentiality.
+2. **Dual-Sign Storage & Module Pipeline**:
+   - dm-verity root hashes and kernel modules are signed by both RSA-3072 (SoftHSM) and ML-DSA-65.
+   - Dual verification prevents quantum signature forgery from bypassing boot or runtime immutability.

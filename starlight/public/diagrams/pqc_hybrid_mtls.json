@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Hybrid Post-Quantum TLS 1.3 mTLS Handshake Sequence",
+    "subtitle": "X25519 (ECDH) + NIST FIPS 203 ML-KEM-768 (Kyber768) Dual Key Encapsulation Mechanism",
+    "output": "docs/diagrams/pqc_hybrid_mtls.html",
+    "viewBox": [1160, 720],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "client", "type": "frontend", "label": "Humanoid Robot Client", "sublabel": "Jetson Orin/Thor (OpenSSL 3.x PQC)" },
+    { "id": "network", "type": "messagebus", "label": "Wireless 5G/Radio Link", "sublabel": "Untrusted Transit Network" },
+    { "id": "eavesdropper", "type": "security", "label": "Quantum Eavesdropper (HNDL)", "sublabel": "Intercepts & Archives Transcripts" },
+    { "id": "server", "type": "cloud", "label": "Cloud Fleet Command", "sublabel": "Post-Quantum Orchestrator" }
+  ],
+  "segments": [
+    { "from": 140, "to": 280, "label": "1. Hybrid Ephemeral Key Generation & ClientHello" },
+    { "from": 290, "to": 440, "label": "2. Server Encapsulation & ServerHello Response" },
+    { "from": 450, "to": 590, "label": "3. Dual-Secret HKDF Extraction & Quantum Decryption Failure" }
+  ],
+  "messages": [
+    { "id": "msg-pqc-gen", "from": "client", "to": "network", "y": 160, "label": "1. ClientHello [KeyShare: X25519_pk || ML_KEM_768_pk]", "variant": "emphasis" },
+    { "id": "msg-spy-intercept1", "from": "network", "to": "eavesdropper", "y": 200, "label": "2. Intercept and harvest ClientHello payload", "variant": "security" },
+    { "id": "msg-srv-recv", "from": "network", "to": "server", "y": 240, "label": "3. Deliver Hybrid KeyShare parameters", "variant": "emphasis" },
+
+    { "id": "msg-srv-reply", "from": "server", "to": "network", "y": 320, "label": "4. ServerHello [X25519_server_pk || ML_KEM_ciphertext]", "variant": "emphasis" },
+    { "id": "msg-spy-intercept2", "from": "network", "to": "eavesdropper", "y": 360, "label": "5. Harvest ServerHello + KEM ciphertext to storage lake", "variant": "security" },
+    { "id": "msg-client-reply", "from": "network", "to": "client", "y": 400, "label": "6. Deliver server ephemeral public key and KEM ciphertext", "variant": "emphasis" },
+
+    { "id": "msg-derive-client", "from": "client", "to": "server", "y": 470, "label": "7. Both derive Shared Secret = HKDF(ECDH_ss || ML_KEM_ss)", "variant": "security" },
+    { "id": "msg-app-data", "from": "client", "to": "server", "y": 510, "label": "8. Authenticated TLS 1.3 mTLS Application Data (AES-256-GCM)", "variant": "emphasis" },
+    { "id": "msg-spy-attack", "from": "eavesdropper", "to": "network", "y": 560, "label": "9. Q-Day: Shor solves X25519, but ML-KEM-768 holds -> DECRYPTION FAILED", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "client", "from": 150, "to": 580, "type": "frontend" },
+    { "participant": "network", "from": 155, "to": 580, "type": "messagebus" },
+    { "participant": "eavesdropper", "from": 195, "to": 580, "type": "security" },
+    { "participant": "server", "from": 235, "to": 580, "type": "cloud" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Dual-Key Forward Secrecy",
+      "items": [
+        "Ephemeral X25519 protects against current classical eavesdroppers",
+        "ML-KEM-768 encapsulates a 32-byte shared secret via Module-LWE lattice cryptography",
+        "Both secrets are concatenated: K = HKDF-Extract(0, ECDH_Secret || KEM_Secret)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Quantum Wiretap Resilience",
+      "items": [
+        "Eavesdroppers storing packets today cannot retroactively unlock the session key",
+        "Satisfies CNSA 2.0 and NIST Post-Quantum Transition timeline for mission-critical robotics"
+      ]
+    }
+  ]
+}
