@@ -23,6 +23,7 @@
 - `SRD-SAFE-xxx`: Functional safety & Secure World fail-safe emergency brake (Kill-Switch) requirements
 - `SRD-OTA-xxx`: Secure A/B dual-slot OTA & eMMC RPMB anti-rollback requirements
 - `SRD-HIL-xxx`: Physical Hardware HIL (Hardware-in-the-Loop) Automated Testing & Relay Control requirements
+- `SRD-RED-xxx`: Red Team Exploitable Misconfiguration Lab & Security Regression Detection requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -141,7 +142,22 @@
 
 ---
 
-### 2.13. Build & Verification Environment (`SRD-ENV`)
+### 2.13. Red Team Exploitable Misconfiguration Lab (`SRD-RED`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-RED-001** | Open eFuse Security Mode Detection (AUTH-01) | **MUST** | Reproduce arbitrary unsigned/tampered kernel execution when `SecurityMode=0` (Open) is left unburned, and verify hardware hardening. | Tampered kernel boots under vulnerable mode; rejected with `SECURE_BOOT_VIOLATION` under hardened mode. | `tests/test_misconfigurations.py` |
+| **SRD-RED-002** | Disabled Module Signature Enforcement (EXEC-01) | **MUST** | Reproduce Ring 0 rootkit injection when `CONFIG_MODULE_SIG_FORCE=n` or `module.sig_enforce=0` is set, and verify forced signing. | Unsigned `.ko` loads cleanly under vulnerable mode; rejected with `-EKEYREJECTED` under hardened mode. | `tests/test_misconfigurations.py` |
+| **SRD-RED-003** | dm-verity Ignore Corruption Exploitation (CONF-01) | **MUST** | Reproduce backdoor execution without I/O error when `ignore_corruption` kernel parameter is active on tampered rootfs blocks. | Corrupted binary executes under vulnerable mode; triggers immediate `EIO` and kernel panic under hardened mode. | `tests/test_misconfigurations.py` |
+| **SRD-RED-004** | fTPM Delayed Init & Measurement Bypass (RACE-01) | **MUST** | Reproduce `ima: No TPM chip found` bypass when fTPM registers late, allowing stealth binary execution without PCR 10 extension. | Unmeasured binary executes under vulnerable mode; real-time PCR 10 chaining enforced under hardened early init. | `tests/test_misconfigurations.py` |
+| **SRD-RED-005** | Plaintext Key Disk Caching Leakage (KEYS-01) | **MUST** | Reproduce credential extraction and rogue fleet impersonation when `.key`/`.pem` files are cached in `/tmp` or `.env`. | Plaintext key exfiltrated under vulnerable mode; verified zero keys on disk under hardened PKCS#11 isolation. | `tests/test_misconfigurations.py` |
+| **SRD-RED-006** | Disabled TLS Certificate Validation (NETW-01) | **MUST** | Reproduce MITM motion command injection when mTLS client enables `InsecureSkipVerify` to bypass CA validation errors. | Untrusted rogue proxy accepted under vulnerable mode; rejected with CA verification error under hardened mode. | `tests/test_misconfigurations.py` |
+| **SRD-RED-007** | Linux sysfs Actuator Relay Exposure (SAFE-01) | **MUST** | Reproduce motor runaway override when actuator power relays are exposed in Linux `/sys/class/gpio` instead of Secure World. | Relay overridden to stay ON under vulnerable mode; immune to Linux manipulation under TrustZone Secure GPIO. | `tests/test_misconfigurations.py` |
+| **SRD-RED-008** | OTA Security Version (SVN) Omission (ROLL-01) | **MUST** | Reproduce vulnerability downgrade when OTA updater only verifies vendor signature without validating hardware monotonic SVN. | Vulnerable v1.0 flash succeeds under vulnerable mode; rejected with `ROLLBACK_DETECTED` under eMMC RPMB SVN. | `tests/test_misconfigurations.py` |
+
+---
+
+### 2.14. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |
