@@ -157,3 +157,35 @@ Humanoid robots possess high-torque BLDC actuators and operate in close physical
   - Hardware FTDI/CH340 serial lines continuously capture boot output across BootROM, TF-A, OP-TEE, and Linux 6.8, asserting essential checkpoints (`Secure Boot: Enabled`, `fTPM 2.0 probed`, `dm-verity verified`). Any missing checkpoint triggers an immediate CI failure.
 - **CI/CD Dual-Matrix Partitioning (Virtual QEMU & Physical HIL)**:
   - GitHub Actions matrix orchestrates `qemu-virtual` in cloud runners alongside `hil-physical-orin` on self-hosted runners, ensuring comprehensive coverage across both emulation and physical silicon.
+
+---
+
+## 10. Taxonomy of Robotics Security Misconfigurations & Vulnerability Categories
+
+Vulnerabilities arising from development convenience, debugging remnants, or production staging omissions are categorized across 6 primary taxonomies:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Robotics Platform Vulnerability Taxonomy Matrix                     |
++-----------------------------------------------------------------------------------+
+| [1. AUTH: Authentication & Boot Integrity] -> Unburned eFuses, Verification Skips |
+| [2. EXEC: Execution & Ring 0 Protection]   -> Disabled Module Signatures, /dev/mem|
+| [3. CONF: Configuration & Storage Security]-> dm-verity ignore_corruption, r/w fs|
+| [4. RACE: Initialization Sequence Races]   -> fTPM Delay triggering IMA TPM-Bypass|
+| [5. KEYS: Key Lifecycle & Credential Leaks]-> Plaintext disk caching, extractable|
+| [6. SAFE: Functional Safety & Actuator Cut]-> Linux sysfs exposure of motor relay |
++-----------------------------------------------------------------------------------+
+```
+
+1. **Authentication & Boot Integrity (AUTH)**:
+   - Omitting permanent eFuse lock burning (`SecurityMode=1`) leaves devices in open test states, permitting adversaries to boot malicious kernels signed with arbitrary keys.
+2. **Code Execution & Ring 0 Protection (EXEC)**:
+   - Disabling module signature enforcement (`module.sig_enforce=0`) to test external sensors enables attackers to load unsigned rootkit kernel modules (`.ko`) upon privilege escalation.
+3. **Configuration & Storage Integrity (CONF)**:
+   - Configuring `ignore_corruption` on dm-verity blocks suppresses I/O errors during block tampering, allowing executed backdoors to run undetected.
+4. **Initialization Order & Race Conditions (RACE)**:
+   - Late fTPM probing causes IMA to fall back to TPM-bypass mode during early boot, silently omitting runtime malware execution hashes from PCR 10.
+5. **Key Management & Credential Exposure (KEYS)**:
+   - Caching plaintext `.pem`/`.key` files in `/tmp` or environment files allows rogue processes to exfiltrate private identity keys and clone fleet robots.
+6. **Functional Safety & Actuator Cutoff (SAFE)**:
+   - Routing motor cutoff relays into Normal World Linux `/sys/class/gpio` allows a compromised kernel to override emergency stop signals and perpetuate actuator runaway.

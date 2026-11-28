@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Robotics Platform 8-Layer Misconfiguration & Exploit Matrix",
+    "subtitle": "Developer Shortcuts & Configuration Regressions vs Cryptographic Hardening Defense",
+    "output": "docs/diagrams/redteam_misconfig_matrix.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "vuln_boot", "type": "frontend", "label": "AUTH: Open eFuse (Mode=0)", "sublabel": "Arbitrary Rogue Kernel Boots", "pos": [80, 100], "size": [220, 60], "tag": "AUTH-01 EXPLOIT" },
+    { "id": "vuln_kernel", "type": "frontend", "label": "EXEC: Unsigned Module Allowed", "sublabel": "Rootkit LKM in Ring 0", "pos": [480, 100], "size": [220, 60], "tag": "EXEC-01 EXPLOIT" },
+    { "id": "vuln_storage", "type": "frontend", "label": "CONF: dm-verity ignore_corruption", "sublabel": "Tampered Rootfs Executes", "pos": [880, 100], "size": [220, 60], "tag": "CONF-01 EXPLOIT" },
+
+    { "id": "vuln_keys", "type": "frontend", "label": "KEYS: Plaintext Key Caching", "sublabel": "/tmp Key Exfiltration", "pos": [80, 240], "size": [220, 60], "tag": "KEYS-01 EXPLOIT" },
+    { "id": "vuln_mtls", "type": "frontend", "label": "NETW: InsecureSkipVerify Active", "sublabel": "MITM Motion Spoofing", "pos": [480, 240], "size": [220, 60], "tag": "NETW-01 EXPLOIT" },
+    { "id": "vuln_safe", "type": "frontend", "label": "SAFE: Linux sysfs Motor Relay", "sublabel": "Rootkit Runaway Override", "pos": [880, 240], "size": [220, 60], "tag": "SAFE-01 EXPLOIT" },
+
+    { "id": "hardened_core", "type": "security", "label": "Hardened Platform Enforcement Core", "sublabel": "PKC eFuse + KSPP + dm-verity + OP-TEE", "pos": [440, 380], "size": [300, 70], "tag": "IMMUTABLE DEFENSE" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Vulnerable Debugging & Misconfigured States (Exploitable Lab)", "wraps": ["vuln_boot", "vuln_kernel", "vuln_storage", "vuln_keys", "vuln_mtls", "vuln_safe"] },
+    { "kind": "region", "label": "Production Hardened Security Boundary", "wraps": ["hardened_core"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "vuln_boot", "to": "hardened_core", "label": "Blocked by Hardware eFuse SecurityMode=1", "variant": "security" },
+    { "id": "c2", "from": "vuln_kernel", "to": "hardened_core", "label": "Blocked by MODULE_SIG_FORCE=y", "variant": "security" },
+    { "id": "c3", "from": "vuln_storage", "to": "hardened_core", "label": "Blocked by restart_on_corruption (EIO)", "variant": "security" },
+    { "id": "c4", "from": "vuln_keys", "to": "hardened_core", "label": "Blocked by Zero-Key PKCS#11 Isolation", "variant": "security" },
+    { "id": "c5", "from": "vuln_mtls", "to": "hardened_core", "label": "Blocked by Pinned Platform CA & TLS 1.3", "variant": "security" },
+    { "id": "c6", "from": "vuln_safe", "to": "hardened_core", "label": "Blocked by Secure GPIO Relay in OP-TEE", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Why Engineers Leave Holes",
+      "items": [
+        "Debug convenience: skipping signing steps to quickly test external device drivers",
+        "Test remnants: forgetting to toggle production eFuse lock registers before field rollout",
+        "Error suppression: disabling certificate validation to bypass transient DNS/CA issues"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Automated Defense Guarantee",
+      "items": [
+        "Compile-time and boot-time hardening flags prevent systems from booting into weak states",
+        "Hardware-enforced boundaries (TrustZone / RPMB / eFuse) cannot be overridden from Linux",
+        "Continuous automated CI testing detects accidental security regressions on every PR"
+      ]
+    }
+  ]
+}

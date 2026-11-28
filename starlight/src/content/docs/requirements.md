@@ -26,6 +26,7 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 - `SRD-SAFE-xxx`: 기능 안전 및 Secure World 긴급 제동 킬스위치(Fail-Safe Kill-Switch) 요구사항
 - `SRD-OTA-xxx`: A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 복구 요구사항
 - `SRD-HIL-xxx`: 물리 하드웨어 HIL(Hardware-in-the-Loop) 테스트 자동화 및 릴레이 제어 요구사항
+- `SRD-RED-xxx`: Red Team 취약점 실습 연구소 및 보안 설정 오류(Misconfiguration) 탐지 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -144,7 +145,22 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 
 ---
 
-### 2.13. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.13. Red Team 취약점 실습 연구소 및 보안 설정 오류 탐지 (`SRD-RED`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-RED-001** | 온칩 eFuse 잠금 미흡 탐지 (AUTH-01) | **MUST** | `SecurityMode=0`(Open) 설정 방치 시 BootROM이 임의 키로 서명된 변조 커널을 거절하지 않고 실행하는 취약점 재현 및 하드닝 강제. | 취약 모드에서 변조 커널 로드 성공 확인, 하드닝 모드에서 `SECURE_BOOT_VIOLATION`으로 부팅 즉각 차단. | `tests/test_misconfigurations.py` |
+| **SRD-RED-002** | 강제 커널 모듈 서명 비활성화 탐지 (EXEC-01) | **MUST** | `CONFIG_MODULE_SIG_FORCE=n` 또는 `module.sig_enforce=0` 상태에서 미서명 백도어 루트킷(`.ko`)이 커널 링 0에 적재되는 취약점 재현. | 취약 모드에서 미서명 모듈 `insmod` 성공, 하드닝 모드에서 `-EKEYREJECTED`로 로드 거절. | `tests/test_misconfigurations.py` |
+| **SRD-RED-003** | dm-verity 무결성 에러 무시 탐지 (CONF-01) | **MUST** | `ignore_corruption` 커널 파라미터 적용 시 루트 파일시스템 4KB 블록 변조에도 I/O 에러 없이 악성 쉘코드가 실행되는 취약점 재현. | 취약 모드에서 변조 바이너리 실행 성공, 하드닝 모드에서 즉각적인 I/O 에러(`EIO`) 및 커널 패닉으로 방어. | `tests/test_misconfigurations.py` |
+| **SRD-RED-004** | fTPM 초기화 지연 및 TPM 우회 탐지 (RACE-01) | **MUST** | fTPM 로드가 IMA 초기화보다 늦어 `ima: No TPM chip found` TPM-bypass 모드가 발동될 때 악성 바이너리가 PCR 10에 기록되지 않는 취약점 재현. | 취약 모드에서 IMA 측정 우회 확인, 하드닝 모드(`subsys_initcall_sync`)에서 부팅 단계부터 fTPM PCR 10 누적 측정 확인. | `tests/test_misconfigurations.py` |
+| **SRD-RED-005** | 평문 비밀키 디스크 방치 탐지 (KEYS-01) | **MUST** | 개발 편의를 위해 `/tmp`나 `.env`에 평문 `.key`/`.pem` 파일 방치 시 비인가 프로세스가 기기 인증서를 추출하여 관제망에 침투하는 취약점 재현. | 취약 모드에서 평문 키 유출 확인, 하드닝 모드에서 `audit_zero_keys` 및 SoftHSM/OP-TEE PKCS#11 격리 검증. | `tests/test_misconfigurations.py` |
+| **SRD-RED-006** | TLS 인증서 신뢰 검증 무력화 탐지 (NETW-01) | **MUST** | 관제 mTLS 클라이언트가 `InsecureSkipVerify`를 활성화하여 가짜 사설 프록시의 MITM 동작 주입에 무방비 노출되는 취약점 재현. | 취약 모드에서 가짜 서버에 접속 성공, 하드닝 모드에서 Pinned CA 및 TLS 1.3 강제로 핸드셰이크 거절. | `tests/test_misconfigurations.py` |
+| **SRD-RED-007** | 액추에이터 제어 릴레이 sysfs 노출 탐지 (SAFE-01) | **MUST** | 모터 차단 릴레이가 리눅스 `/sys/class/gpio`로 노출되어 루트킷이 비상 정지 및 워치독 차단 신호를 무력화하고 모터 폭주를 유지하는 취약점 재현. | 취약 모드에서 소프트웨어 릴레이 오버라이드 성공, 하드닝 모드에서 TrustZone Secure GPIO 물리 격리로 방어. | `tests/test_misconfigurations.py` |
+| **SRD-RED-008** | OTA 보안 버전(SVN) 검증 누락 탐지 (ROLL-01) | **MUST** | OTA 번들에서 서명만 검증하고 버전을 비교하지 않아 취약한 구버전 펌웨어로의 다운그레이드가 허용되는 취약점 재현. | 취약 모드에서 구버전 플래시 성공, 하드닝 모드에서 eMMC RPMB 모노토닉 SVN 카운터 불일치로 업데이트 거절. | `tests/test_misconfigurations.py` |
+
+---
+
+### 2.14. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

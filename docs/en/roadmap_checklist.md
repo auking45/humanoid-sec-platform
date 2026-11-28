@@ -301,23 +301,23 @@
   - [x] Verify 100% pass across all unit/integration tests (67+ tests)
 
 ### Phase 13: Red Team Exploitable Misconfiguration Lab
-- [ ] **13.1. Comprehensive 8-Layer Vulnerability Taxonomy & Requirements (Design-First)**
+- [x] **13.1. Comprehensive 8-Layer Vulnerability Taxonomy & Requirements (Design-First)**
   - [x] `docs/requirements.md` & `docs/en/requirements.md`: Add `SRD-RED-001`~`008` specifications
   - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Section 10 Vulnerability Taxonomy definition
-- [ ] **13.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
-  - [ ] `redteam_misconfig_matrix`: 8 misconfiguration exploit paths vs hardened defense architecture
-  - [ ] `redteam_exploit_lifecycle`: Vulnerability discovery -> payload delivery -> system compromise sequence
-- [ ] **13.3. Red Team Exploitable Lab Framework (`apps/redteam_lab/`, `tests/`)**
-  - [ ] `apps/redteam_lab/misconfig_scenarios.py`: 8-layer misconfiguration and exploit simulation engine
-  - [ ] `tests/test_misconfigurations.py`: Vulnerable vs Hardened comparative test suite
-  - [ ] `scripts/run_misconfig_lab.sh` & `humanoid.sh redteam`: Unified master CLI runner
-- [ ] **13.4. Misconfiguration Prevention Technology Guide & Reveal.js Presentation Deck**
-  - [ ] `docs/guides/10_common_security_misconfigurations_and_exploits.md` (ko/en)
-  - [ ] `presentations/guide_10_common_security_misconfigurations_and_exploits.html`
-  - [ ] `presentations/index.html` update portal card for guide 10
-- [ ] **13.5. Astro Starlight Portal Synchronization & CI/CD Verification**
-  - [ ] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
-  - [ ] Verify 100% pass across all unit/integration tests (78+ tests)
+- [x] **13.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [x] `redteam_misconfig_matrix`: 8 misconfiguration exploit paths vs hardened defense architecture
+  - [x] `redteam_exploit_lifecycle`: Vulnerability discovery -> payload delivery -> system compromise sequence
+- [x] **13.3. Red Team Exploitable Lab Framework (`apps/redteam_lab/`, `tests/`)**
+  - [x] `apps/redteam_lab/misconfig_scenarios.py`: 8-layer misconfiguration and exploit simulation engine
+  - [x] `tests/test_misconfigurations.py`: Vulnerable vs Hardened comparative test suite
+  - [x] `scripts/run_misconfig_lab.sh` & `humanoid.sh redteam`: Unified master CLI runner
+- [x] **13.4. Misconfiguration Prevention Technology Guide & Reveal.js Presentation Deck**
+  - [x] `docs/guides/10_common_security_misconfigurations_and_exploits.md` (ko/en)
+  - [x] `presentations/guide_10_common_security_misconfigurations_and_exploits.html`
+  - [x] `presentations/index.html` update portal card for guide 10
+- [x] **13.5. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [x] Verify 100% pass across all unit/integration tests (78+ tests)
 
 ---
 

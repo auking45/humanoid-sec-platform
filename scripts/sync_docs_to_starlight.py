@@ -171,6 +171,12 @@ DOC_MAPPINGS_KO = [
         "title": "09. 물리 하드웨어 HIL 테스트베드와 지속적 보안 검증(CI/CD)",
         "description": "QEMU 가상 검증의 한계 극복, USB 다채널 릴레이 기반 전원/복구 모드 완전 자동화, UART 5대 체크포인트",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "10_common_security_misconfigurations_and_exploits.md"),
+        "dest": "guides/10-common-security-misconfigurations-and-exploits.md",
+        "title": "10. 엔지니어가 자주 저지르는 8대 보안 설정 오류와 Red Team 익스플로잇",
+        "description": "개발 편의성 타협의 대가, 6대 취약점 분류체계, 전 계층 8대 취약점 익스플로잇과 하드닝 방어",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -325,6 +331,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "09-hil-testbed-and-hardware-ci.md"),
         "title": "09. Physical Hardware HIL Testbed & Continuous Security Verification (CI/CD)",
         "description": "Overcoming QEMU limits, multi-channel USB relay power automation, and UART real-time checkpoint assertions",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "10_common_security_misconfigurations_and_exploits.md"),
+        "dest": os.path.join("en", "guides", "10-common-security-misconfigurations-and-exploits.md"),
+        "title": "10. Top 8 Engineering Security Misconfigurations & Red Team Exploits",
+        "description": "Developer convenience traps, 6-part vulnerability taxonomy, 8-layer exploit scenarios, and hardened defenses",
     },
 ]
 
