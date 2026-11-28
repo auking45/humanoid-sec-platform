@@ -173,8 +173,15 @@ main() {
         "Client verifies pinned Platform CA and enforces TLS 1.3 PFS" \
         "test_atk10_mitm_network_spoofing_and_pfs_defense"
 
+    run_scenario \
+        "ATK-11" \
+        "Quantum Cryptanalysis & HNDL Eavesdropping (PQC Hybrid Key Exchange)" \
+        "Adversary harvests encrypted traffic to break ECDH with Shor's algorithm" \
+        "Hybrid X25519 + ML-KEM-768 and ML-DSA-65 lattice cryptography halts attack" \
+        "test_atk11_quantum_cryptanalysis_and_hndl_defense"
+
     echo -e "\n${C_BOLD}======================================================================${C_RESET}"
-    echo -e "${C_BOLD}  Red/Blue Team Comparative Summary Matrix (10 / 10 Attacks Blocked)${C_RESET}"
+    echo -e "${C_BOLD}  Red/Blue Team Comparative Summary Matrix (11 / 11 Attacks Blocked)${C_RESET}"
     echo -e "${C_BOLD}======================================================================${C_RESET}"
     printf "  %-8s | %-32s | %-13s | %-13s\n" "ID" "Security Layer" "Without Ctrl" "Hardened"
     echo "  ---------+----------------------------------+---------------+--------------"
@@ -188,6 +195,7 @@ main() {
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-08" "TrustZone Memory & RPMB Anti-Replay" "COMPROMISED" "BLOCKED"
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-09" "IMA Appraisal & Binary xattr" "COMPROMISED" "BLOCKED"
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-10" "TLS 1.3 PFS & MITM Rejection" "COMPROMISED" "BLOCKED"
+    printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-11" "PQC Hybrid KEM & ML-DSA Dual-Sig" "COMPROMISED" "BLOCKED"
     echo -e "${C_BOLD}======================================================================${C_RESET}"
 }
 

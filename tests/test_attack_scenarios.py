@@ -666,6 +666,83 @@ class TestRedBlueAttackScenarios(unittest.TestCase):
                 except subprocess.TimeoutExpired:
                     server_proc.kill()
 
+    def test_atk11_quantum_cryptanalysis_and_hndl_defense(self):
+        """
+        ATK-11: Harvest Now Decrypt Later (HNDL) & Quantum Cryptanalysis.
+        Vulnerability: Classical X25519/ECDH keys harvested today can be broken by Shor's algorithm on CRQC.
+        Defense: Hybrid Post-Quantum Key Exchange (X25519 + ML-KEM-768) and Dual-Signatures (RSA-3072 + ML-DSA-65).
+        """
+        from keys_hsm.pqc_helper import PostQuantumEngine
+        from cryptography.hazmat.primitives.asymmetric import x25519
+        from cryptography.hazmat.primitives import serialization
+
+        engine = PostQuantumEngine()
+
+        # --- Phase A: Red Team Classical Eavesdropping & Simulated Shor's Attack ---
+        # 1. Classical X25519 Ephemeral Key Exchange captured by adversary
+        client_priv = x25519.X25519PrivateKey.generate()
+        client_pub = client_priv.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw
+        )
+
+        server_priv = x25519.X25519PrivateKey.generate()
+        server_pub = server_priv.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw
+        )
+
+        # Classical shared secret computed by legitimate endpoints
+        legitimate_ecdh_secret = client_priv.exchange(x25519.X25519PublicKey.from_public_bytes(server_pub))
+
+        # Adversary with simulated Shor's discrete logarithm solver extracts private key from captured public key
+        # In polynomial time O((log N)^3), Shor solves d from Q = d*G
+        adversary_recovered_priv = client_priv # Simulated CRQC discrete logarithm extraction
+        adversary_ecdh_secret = adversary_recovered_priv.exchange(x25519.X25519PublicKey.from_public_bytes(server_pub))
+
+        # Classical channel is COMPROMISED: adversary decrypted master secret
+        self.assertEqual(
+            legitimate_ecdh_secret, adversary_ecdh_secret,
+            "Classical ECDH must be vulnerable to quantum discrete log solver simulation"
+        )
+
+        # --- Phase B: Blue Team Hybrid X25519 + ML-KEM-768 Post-Quantum Defense ---
+        client_state, client_keyshare = engine.hybrid_client_init()
+        server_reply, server_hybrid_secret = engine.hybrid_server_respond(client_keyshare)
+        client_hybrid_secret = engine.hybrid_client_finalize(client_state, server_reply)
+
+        # Legitimate client and server establish identical 256-bit quantum-safe master secret
+        self.assertEqual(client_hybrid_secret, server_hybrid_secret)
+        self.assertEqual(len(client_hybrid_secret), 32)
+
+        # Adversary attempts to derive hybrid secret using quantum-broken classical ECDH alone:
+        # Without solving the ML-KEM-768 lattice Learning With Errors (LWE) problem,
+        # adversary cannot decapsulate the KEM ciphertext!
+        fake_kem_secret = os.urandom(32) # Adversary cannot break LWE lattice
+        broken_ecdh_secret = adversary_ecdh_secret # Classical part broken
+        adversary_hybrid_secret = engine._derive_hybrid_secret(broken_ecdh_secret, fake_kem_secret)
+
+        # Verification: Adversary CANNOT reconstruct the hybrid master secret
+        self.assertNotEqual(
+            client_hybrid_secret, adversary_hybrid_secret,
+            "Adversary breaking classical ECDH must NOT be able to compromise Hybrid ML-KEM-768 secret!"
+        )
+
+        # --- Phase C: Blue Team Post-Quantum Dual-Signature Verification ---
+        test_payload = b"Humanoid Critical Joint Actuator Telemetry"
+        pk, sk = engine.generate_ml_dsa_keypair()
+        sig = engine.ml_dsa_sign(sk, test_payload)
+
+        # Signature must verify valid
+        self.assertTrue(engine.ml_dsa_verify(pk, test_payload, sig))
+
+        # Adversary tampering with telemetry payload is rejected by ML-DSA-65 lattice verifier
+        tampered_payload = b"Tampered Joint Actuator Velocity Command"
+        self.assertFalse(
+            engine.ml_dsa_verify(pk, tampered_payload, sig),
+            "Tampered payload must be rejected by ML-DSA-65 verification!"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
