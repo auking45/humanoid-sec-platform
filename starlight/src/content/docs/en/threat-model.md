@@ -115,3 +115,25 @@ Humanoid robots possess high-torque BLDC actuators and operate in close physical
   - Normal World Linux must periodically ping the Secure World watchdog (every 200ms) with valid fTPM and kernel health proofs. Watchdog expiry triggers an immutable hardware Fast Interrupt (FIQ), disconnecting motor power immediately and halting CPU cores via PSCI (`ATK-12`).
 - **Cryptographically Signed Cloud E-Stop**:
   - The fleet control station can issue signed emergency stop frames directly validated within OP-TEE using pinned authority certificates and nonces, cutting motor relay power within 50ms.
+
+---
+
+## 8. Over-The-Air (OTA) Firmware Downgrade & Rollback Threat Model
+
+### 8.1. Threat Analysis: Downgrade Attacks & Bricking
+1. **Malicious Downgrade to Vulnerable Signed Firmware**:
+   - Adversaries inject older, legitimately signed firmware binaries containing previously patched high-severity kernel vulnerabilities.
+   - Because classical Secure Boot only verifies signature validity, unversioned loaders accept the outdated image without detecting the intentional downgrade.
+2. **Power Loss / Mid-Flash Bricking**:
+   - Single-partition devices brick permanently if power or network fails mid-write, rendering physical field service mandatory.
+3. **Post-Update Bootloop**:
+   - Newly deployed rootfs images failing dm-verity or library dependencies trigger crash loops without network connectivity to recover.
+
+### 8.2. A/B Dual-Slot Partitioning & RPMB Monotonic Defense Controls
+- **eMMC RPMB Monotonic Security Version Counter (Anti-Rollback SVN)**:
+  - Security Version Numbers (SVN) are verified inside OP-TEE eMMC RPMB; packages with SVN lower than the hardware monotonic counter are rejected before writing (`ATK-13`).
+- **A/B Dual-Slot Partitioning & Automatic Boot Fallback**:
+  - Updates are staged in the inactive partition (`Slot B`) while `Slot A` runs live.
+  - If the new slot fails to boot and report success within 3 boot attempts, the bootloader automatically reverts to the previous working slot.
+- **Dual-Signed OTA Bundle Validation**:
+  - OTA packages enforce dual signature verification (RSA-3072 + ML-DSA-65) to neutralize package tampering across wireless transit.

@@ -159,6 +159,12 @@ DOC_MAPPINGS_KO = [
         "title": "07. 기능 안전과 Secure World 긴급 제동 킬스위치: 모터 폭주 방어",
         "description": "액추에이터 탈취 위협, OP-TEE 전용 Secure GPIO 릴레이 물리 격리, Watchdog FIQ 및 Safe Torque-Off",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "08_secure_ab_ota_and_anti_rollback.md"),
+        "dest": "guides/08-secure-ab-ota-and-anti-rollback.md",
+        "title": "08. 보안 A/B 듀얼 슬롯 OTA와 eMMC RPMB 롤백 방지: 무중단 복원력",
+        "description": "원격 펌웨어 업데이트 중 전원 차단 벽돌화 방어, A/B 슬롯 자동 롤백 및 eMMC RPMB 하드웨어 안티롤백",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -301,6 +307,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "07-functional-safety-and-emergency-killswitch.md"),
         "title": "07. Functional Safety & Secure World Emergency Kill-Switch: Joint Actuator Protection",
         "description": "Actuator hijacking threats, OP-TEE isolated Secure GPIO relays, Watchdog FIQs, and Safe Torque-Off",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "08_secure_ab_ota_and_anti_rollback.md"),
+        "dest": os.path.join("en", "guides", "08-secure-ab-ota-and-anti-rollback.md"),
+        "title": "08. Secure A/B Dual-Slot OTA & eMMC RPMB Anti-Rollback: Zero-Bricking Resilience",
+        "description": "Zero-bricking during power interruptions, A/B automated fallback state machine, and eMMC RPMB hardware monotonic SVN",
     },
 ]
 

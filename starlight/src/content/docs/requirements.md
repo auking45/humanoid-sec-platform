@@ -24,6 +24,7 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 - `SRD-COMM-xxx`: Secure World 연동 mTLS 보안 통신 요구사항
 - `SRD-PQC-xxx`: 양자 내성 암호(PQC) 및 하이브리드 키 교환/서명 요구사항
 - `SRD-SAFE-xxx`: 기능 안전 및 Secure World 긴급 제동 킬스위치(Fail-Safe Kill-Switch) 요구사항
+- `SRD-OTA-xxx`: A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 복구 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -122,7 +123,17 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 
 ---
 
-### 2.11. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.11. A/B 듀얼 슬롯 안전 OTA 및 안티롤백 (`SRD-OTA`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-OTA-001** | A/B 듀얼 슬롯 무중단 업데이트 & 자동 롤백 | **MUST** | 시스템 스토리지를 Slot A와 Slot B로 분할하여 비활성 슬롯에 신규 OS/커널을 배포하고, 부팅 무결성(dm-verity/부트로더) 실패 시 이전 정상 슬롯으로 자동 복구(Fallback). | 손상된 신규 슬롯 부팅 시도시 3회 재시도 후 즉각 이전 정상 슬롯 자동 롤백. | `tests/test_attack_scenarios.py` (`ATK-13`) |
+| **SRD-OTA-002** | eMMC RPMB 하드웨어 안티롤백 버전 강제 | **MUST** | OP-TEE 보안 스토리지(eMMC RPMB) 내부의 하드웨어 모노토닉 보안 카운터(SVN, Security Version Number)를 확인하여, 현재보다 낮은 버전의 취약한 펌웨어 설치 전면 거절. | 낮은 보안 버전 바이너리 업데이트 시도 시 RPMB 카운터 검증 실패로 업데이트 즉각 거절 (`ROLLBACK_DETECTED`). | `tests/test_attack_scenarios.py` (`ATK-13`) |
+| **SRD-OTA-003** | OTA 페이로드 이중 서명 암호학적 검증 | **MUST** | OTA 번들은 관제 CA의 RSA-3072 서명과 PQC ML-DSA-65 서명을 동시에 포함해야 하며, 복호화 전 메타데이터 및 페이로드 무결성을 TEE 연동 헬퍼로 검증. | 1바이트 변조 또는 서명 누락 패키지 설치 시도시 서명 불일치로 압축 해제 거절. | `tests/test_attack_scenarios.py` (`ATK-13`) |
+
+---
+
+### 2.12. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

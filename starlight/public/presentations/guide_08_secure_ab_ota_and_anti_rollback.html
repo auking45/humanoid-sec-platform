@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08. A/B 듀얼 슬롯 안전 OTA와 eMMC RPMB 안티롤백 — Humanoid Security Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #162035;
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --blue: #3b82f6;
+    }
+    .reveal {
+      font-family: 'Pretendard', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #172554 0%, #0b1120 75%);
+      color: #f1f5f9;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: none;
+    }
+    .reveal h1 { font-size: 2.5rem; color: #ffffff; }
+    .reveal h2 { font-size: 2.0rem; color: var(--blue); margin-bottom: 1.2rem; }
+    .reveal h3 { font-size: 1.5rem; color: var(--cyan); }
+    .reveal p, .reveal li {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .reveal ul { margin-left: 1.5rem; }
+    .reveal pre {
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.0rem;
+      line-height: 1.45;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .tag-blue { background: rgba(59, 130, 246, 0.15); color: var(--blue); border: 1px solid var(--blue); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid var(--emerald); }
+    .tag-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid var(--amber); }
+    .card {
+      background: rgba(22, 32, 53, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin: 0.9rem 0;
+      text-align: left;
+    }
+    .card-border-blue { border-left: 4px solid var(--blue); }
+    .card-border-emerald { border-left: 4px solid var(--emerald); }
+    .card-border-amber { border-left: 4px solid var(--amber); }
+    .card-border-red { border-left: 4px solid var(--red); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    .btn-link {
+      display: inline-block;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white !important;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- SLIDE 1: Title -->
+      <section>
+        <span class="tag tag-blue">Phase 11 OTA Architecture</span>
+        <h1>A/B 듀얼 슬롯 안전 OTA와<br>eMMC RPMB 안티롤백</h1>
+        <p style="color: var(--cyan); font-weight: 600; margin-top: 1rem;">
+          무중단 슬롯 전환, 3-Strike 자동 폴백 & 하드웨어 모노토닉 SVN 버전 방어
+        </p>
+        <p style="font-size: 1.05rem; color: #94a3b8; margin-top: 2rem;">
+          Humanoid Security Platform Technical Seminar Series
+        </p>
+        <a href="index.html" class="btn-link">📋 발표자료 허브로 복귀</a>
+      </section>
+
+      <!-- SLIDE 2: Problem Definition -->
+      <section>
+        <span class="tag tag-amber">위협 분석</span>
+        <h2>무선 펌웨어 업데이트의 딜레마</h2>
+        <div class="grid-2">
+          <div class="card card-border-red">
+            <h3 style="color: var(--red);">벽돌화 & 부팅 루프</h3>
+            <p>플래싱 도중 전원 차단 시 커널 손상. 신규 커널의 결함으로 부팅 루프 발생 시 원격 접속 불가.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">원격지 로봇의 물리 분해 유지보수 필요성 발생.</p>
+          </div>
+          <div class="card card-border-amber">
+            <h3 style="color: var(--amber);">다운그레이드 공격 (Rollback)</h3>
+            <p>과거에 보안 패치된 취약한 공식 서명 펌웨어(v1.0)를 강제 재플래싱하여 구버전으로 회귀.</p>
+            <p style="font-size: 1.05rem; color: #94a3b8;">서명이 정상이므로 전통적 Secure Boot가 통과됨.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: A/B Partition Architecture -->
+      <section>
+        <span class="tag tag-blue">무중단 플래싱</span>
+        <h2>A/B 듀얼 슬롯 파티션 구조</h2>
+        <div class="card card-border-blue">
+          <h3>비활성 슬롯(Slot B) 백그라운드 기록</h3>
+          <p>로봇이 `Slot A`로 실시간 모터 제어를 수행하는 동안, 신규 펌웨어는 `Slot B`에 비간섭 기록됨.</p>
+          <pre><code class="language-text">[Slot A (Active: v1.0)]  ===> 실행 중 (모션 제어 지속)
+[Slot B (Target: v1.1)]  <=== 백그라운드 플래싱 (전원 꺼져도 A 안전)</code></pre>
+          <p style="font-size: 1.1rem; color: var(--emerald);">
+            ✓ 플래시 중 배터리 방전이나 통신 두절이 발생해도 활성 슬롯은 완전 무결 보존.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 3-Strike Trial & Fallback -->
+      <section>
+        <span class="tag tag-emerald">자가 복구</span>
+        <h2>3-Strike 시험 부팅 & 자동 폴백</h2>
+        <div class="card card-border-emerald">
+          <h3>3회 연속 부팅 실패 시 이전 슬롯 자동 복귀</h3>
+          <ul>
+            <li><strong>시험 카운트</strong>: 신규 슬롯 부팅 시마다 `3 -> 2 -> 1`로 차감.</li>
+            <li><strong>dm-verity 손상 시</strong>: 3회 실패 즉시 부트로더가 `Slot A`로 자동 복구.</li>
+            <li><strong>성공 확정</strong>: 정상 부팅 후 `mark_successful` 호출 시 신규 슬롯 영구 락인.</li>
+          </ul>
+          <p style="font-size: 1.05rem; color: var(--cyan); margin-top: 10px;">
+            현장 방문 없이 30초 이내에 이전 정상 운영체제로 자동 회귀함.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: eMMC RPMB Anti-Rollback -->
+      <section>
+        <span class="tag tag-cyan">하드웨어 방어</span>
+        <h2>eMMC RPMB 모노토닉 SVN</h2>
+        <div class="card card-border-cyan">
+          <h3>공장 퓨징 키 기반 하드웨어 롤백 차단</h3>
+          <p>모든 패키지 헤더의 Security Version Number (SVN)를 하드웨어 카운터와 대조함:</p>
+          <pre><code class="language-python"># OP-TEE RPMB Monotonic SVN Gate
+if package_svn < rpmb_hardware_svn:
+    raise SecurityException("ROLLBACK_DETECTED: Downgrade Rejected!")</code></pre>
+          <p style="font-size: 1.1rem; color: #cbd5e1;">
+            제조사의 진본 서명이 있더라도 하드웨어 SVN보다 낮은 취약 버전은 쓰기 단계에서 차단됨.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Verification & ATK-13 -->
+      <section>
+        <span class="tag tag-blue">실증 검증</span>
+        <h2>ATK-13 다운그레이드 방어 실증</h2>
+        <div class="card card-border-red">
+          <h3 style="color: var(--red);">Red Team Attack</h3>
+          <p>취약한 구버전 커널(SVN=1) 주입 시도 및 신규 슬롯 1바이트 변조 부팅 루프 주입.</p>
+        </div>
+        <div class="card card-border-emerald">
+          <h3 style="color: var(--emerald);">Blue Team Defense</h3>
+          <p>RPMB가 구버전을 즉각 거부하고, 3회 부팅 실패 시 이전 Slot A로 안전 롤백 (BLOCKED).</p>
+        </div>
+        <pre><code class="language-bash">./humanoid.sh attack
+# Result: 13 / 13 Attacks Blocked (100% Defense)</code></pre>
+      </section>
+
+      <!-- SLIDE 7: Summary -->
+      <section>
+        <span class="tag tag-blue">결론</span>
+        <h2>A/B OTA 및 안티롤백 요약</h2>
+        <ul>
+          <li><strong>무중단 고가용성</strong>: 백그라운드 슬롯 플래싱으로 현장 작업 중단 배제.</li>
+          <li><strong>안전 자동 복원</strong>: dm-verity 오류 시 30초 이내 이전 슬롯 자동 롤백.</li>
+          <li><strong>하드웨어 롤백 봉쇄</strong>: eMMC RPMB 모노토닉 SVN으로 구버전 취약점 차단.</li>
+        </ul>
+        <div style="margin-top: 2rem;">
+          <a href="index.html" class="btn-link">📋 전체 발표자료 허브로 복귀</a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      plugins: [ RevealHighlight ]
+    });
+  </script>
+</body>
+</html>

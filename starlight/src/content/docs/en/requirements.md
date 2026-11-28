@@ -24,6 +24,7 @@ description: "Comprehensive specifications for boot chain, kernel, TEE, integrit
 - `SRD-COMM-xxx`: Secure World client mTLS communication requirements
 - `SRD-PQC-xxx`: Post-Quantum Cryptography (PQC) & hybrid key exchange / dual signing requirements
 - `SRD-SAFE-xxx`: Functional safety & Secure World fail-safe emergency brake (Kill-Switch) requirements
+- `SRD-OTA-xxx`: Secure A/B dual-slot OTA & eMMC RPMB anti-rollback requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -122,7 +123,17 @@ description: "Comprehensive specifications for boot chain, kernel, TEE, integrit
 
 ---
 
-### 2.11. Build & Verification Environment (`SRD-ENV`)
+### 2.11. Secure A/B Dual-Slot OTA & Anti-Rollback (`SRD-OTA`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-OTA-001** | Hitless A/B Partition Updating & Fallback | **MUST** | Partition storage into Slot A and Slot B; deploy new images to the inactive slot, and automatically fall back to the last-known-good slot upon boot failure (dm-verity error or bootloop). | 3 consecutive failed boot attempts on corrupted new slot trigger automatic rollback to prior slot. | `tests/test_attack_scenarios.py` (`ATK-13`) |
+| **SRD-OTA-002** | eMMC RPMB Monotonic Anti-Rollback Enforcement | **MUST** | Validate Security Version Number (SVN) against monotonic counter in OP-TEE RPMB secure storage; reject installation of vulnerable firmware downgrades. | Lower SVN updates rejected immediately with `ROLLBACK_DETECTED` prior to flash writing. | `tests/test_attack_scenarios.py` (`ATK-13`) |
+| **SRD-OTA-003** | Dual-Signed Cryptographic OTA Verification | **MUST** | OTA bundles must contain dual signatures (RSA-3072 + ML-DSA-65); verify package integrity and metadata via TEE helper prior to staging. | 1-byte alteration or omitted signature causes immediate verification failure and extraction rejection. | `tests/test_attack_scenarios.py` (`ATK-13`) |
+
+---
+
+### 2.12. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |
