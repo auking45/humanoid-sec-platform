@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HIL Automated Recovery & Security Checkpoint Assertion",
+    "subtitle": "Multi-Channel USB Relay Power Sequencing, APX Flashing & Serial Checkpoint Verification",
+    "output": "docs/diagrams/hil_automated_recovery_sequence.html",
+    "viewBox": [1160, 720],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "runner", "type": "backend", "label": "CI HIL Runner", "sublabel": "Test Automation Engine" },
+    { "id": "relay", "type": "security", "label": "USB 4-Ch Relay", "sublabel": "Power & Recovery Actuator" },
+    { "id": "jetson", "type": "security", "label": "Jetson Orin Board", "sublabel": "Tegra Hardware SoC" },
+    { "id": "uart", "type": "frontend", "label": "UART Checker", "sublabel": "FTDI Serial Parser" }
+  ],
+  "segments": [
+    { "from": 140, "to": 280, "label": "1. Automated Force Recovery Sequencing" },
+    { "from": 290, "to": 430, "label": "2. Production Flashing & Cold Reboot" },
+    { "from": 440, "to": 590, "label": "3. Real-Time UART Security Checkpoint Assertion" }
+  ],
+  "messages": [
+    { "id": "msg-cut-pwr", "from": "runner", "to": "relay", "y": 160, "label": "1. CUT POWER: De-energize 19V DC supply (Ch1 OPEN)", "variant": "emphasis" },
+    { "id": "msg-hold-rec", "from": "runner", "to": "relay", "y": 200, "label": "2. HOLD RECOVERY: Pull Force Recovery pin to GND (Ch2 CLOSED)", "variant": "security" },
+    { "id": "msg-pwr-on", "from": "runner", "to": "relay", "y": 240, "label": "3. POWER ON: Apply 19V DC and release Recovery after 2.0s", "variant": "emphasis" },
+
+    { "id": "msg-poll-usb", "from": "runner", "to": "jetson", "y": 320, "label": "4. POLL USB: Detect NVIDIA APX Recovery device (0955:7023)", "variant": "emphasis" },
+    { "id": "msg-flash", "from": "runner", "to": "jetson", "y": 360, "label": "5. FLASH FIRMWARE: Deploy signed bootloader, EKB, & dm-verity rootfs", "variant": "emphasis" },
+    { "id": "msg-cold-boot", "from": "runner", "to": "relay", "y": 400, "label": "6. COLD REBOOT: Power cycle board to trigger cold production boot", "variant": "return" },
+
+    { "id": "msg-stream", "from": "jetson", "to": "uart", "y": 480, "label": "7. STREAM BOOT LOG: Emit BootROM, TF-A, OP-TEE, & Kernel dmesg", "variant": "emphasis" },
+    { "id": "msg-assert", "from": "uart", "to": "runner", "y": 520, "label": "8. ASSERT 5 CHECKPOINTS: Verify PKC, fTPM, KSPP, dm-verity, & mTLS", "variant": "security" },
+    { "id": "msg-report", "from": "runner", "to": "relay", "y": 560, "label": "9. HIL TEST SUCCESS: Final standby power profile certified", "variant": "emphasis" }
+  ],
+  "activations": [
+    { "participant": "runner", "from": 150, "to": 580, "type": "backend" },
+    { "participant": "relay", "from": 155, "to": 410, "type": "security" },
+    { "participant": "jetson", "from": 315, "to": 500, "type": "security" },
+    { "participant": "uart", "from": 475, "to": 530, "type": "frontend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Deterministic Recovery Entry",
+      "items": [
+        "Precise 2-second recovery hold guarantees 100% transition into APX mode",
+        "Prevents false negative flashing attempts caused by button debounce issues",
+        "Enables fully lights-out continuous integration without test engineers present"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "End-to-End Test Gate",
+      "items": [
+        "Failure of any checkpoint (e.g. dm-verity mismatch or missing fTPM) halts the build",
+        "Directly catches hardware regressions before customer robot field delivery",
+        "Generates cryptographic test receipts archived in GitHub Actions artifacts"
+      ]
+    }
+  ]
+}

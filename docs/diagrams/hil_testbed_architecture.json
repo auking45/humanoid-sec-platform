@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Hardware-in-the-Loop (HIL) Testbed Architecture",
+    "subtitle": "Automated Multi-Channel USB Relay, Serial UART Streaming & Jetson APX Recovery",
+    "output": "docs/diagrams/hil_testbed_architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "ci_runner", "type": "backend", "label": "CI HIL Test Orchestrator", "sublabel": "Ubuntu Self-Hosted Runner CLI", "pos": [80, 100], "size": [220, 60], "tag": "Test Automation" },
+    { "id": "usb_relay_mod", "type": "security", "label": "USB 4-Ch Relay Controller", "sublabel": "19V VDD / Recov / Reset Actuator", "pos": [480, 100], "size": [220, 60], "tag": "Hardware Control" },
+    { "id": "uart_logger", "type": "frontend", "label": "FTDI Serial UART Logger", "sublabel": "115200 bps Streaming Parser", "pos": [880, 100], "size": [220, 60], "tag": "Console Monitor" },
+
+    { "id": "jetson_bootrom", "type": "security", "label": "Tegra SoC & BootROM", "sublabel": "APX 0955:7023 or Cold Boot", "pos": [220, 260], "size": [220, 60], "tag": "Target Hardware" },
+    { "id": "jetson_secure_world", "type": "security", "label": "OP-TEE OS & Hardware fTPM", "sublabel": "S-EL1 Trusted Execution Env", "pos": [600, 260], "size": [220, 60], "tag": "TrustZone Enclave" },
+    { "id": "jetson_normal_world", "type": "backend", "label": "Linux 6.8 Noble & dm-verity", "sublabel": "KSPP Hardened + IMA + mTLS", "pos": [980, 260], "size": [220, 60], "tag": "Normal World OS" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "HIL Host Controller Environment (Self-Hosted Runner)", "wraps": ["ci_runner", "usb_relay_mod", "uart_logger"] },
+    { "kind": "region", "label": "NVIDIA Jetson Physical Compute Hardware (Orin/Thor)", "wraps": ["jetson_bootrom", "jetson_secure_world", "jetson_normal_world"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "ci_runner", "to": "usb_relay_mod", "label": "Actuate Power & Recovery lines", "variant": "emphasis" },
+    { "id": "c2", "from": "usb_relay_mod", "to": "jetson_bootrom", "label": "Drive Recovery pulse into APX mode", "variant": "security" },
+    { "id": "c3", "from": "ci_runner", "to": "jetson_bootrom", "label": "Flash firmware via USB-C (odmfuse/flash.sh)", "variant": "emphasis" },
+    { "id": "c4", "from": "jetson_bootrom", "to": "jetson_secure_world", "label": "Authenticate BL31 & OP-TEE", "variant": "security" },
+    { "id": "c5", "from": "jetson_secure_world", "to": "jetson_normal_world", "label": "Boot Linux Kernel via PSCI", "variant": "emphasis" },
+    { "id": "c6", "from": "jetson_normal_world", "to": "uart_logger", "label": "Stream dmesg & sec-status logs", "variant": "emphasis" },
+    { "id": "c7", "from": "uart_logger", "to": "ci_runner", "label": "Assert 5 Security Checkpoints", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Zero Manual Touch HIL",
+      "items": [
+        "Eliminates manual button pressing on expensive Jetson DevKits during CI runs",
+        "Multi-channel USB relay actuates 19V DC supply and Recovery pins with millisecond precision",
+        "Deterministic recovery mode entry (0955:7023 APX) guaranteed across all test cycles"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Strict Checkpoint Assertion",
+      "items": [
+        "UART streaming asserts BootROM PKC verification, OP-TEE fTPM registration, and dm-verity",
+        "Instantly catches silent boot regressions where systems boot with security disabled",
+        "Provides reproducible cryptographic verification between cloud QEMU and physical silicon"
+      ]
+    }
+  ]
+}
