@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>09. 물리 하드웨어 HIL 테스트베드와 지속적 보안 검증 | Humanoid Security Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css" id="theme">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/monokai.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Pretendard:wght@300;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    .reveal {
+      font-family: 'Pretendard', sans-serif;
+      background: radial-gradient(circle at 50% 50%, #0b1528 0%, var(--bg) 100%);
+      color: var(--text-main);
+    }
+    .reveal pre, .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .highlight-cyan { color: var(--cyan); }
+    .highlight-emerald { color: var(--emerald); }
+    .highlight-amber { color: var(--amber); }
+    .highlight-rose { color: var(--rose); }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      margin-bottom: 1rem;
+    }
+    .box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      text-align: left;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      text-align: left;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em;
+    }
+    .checkpoint-table {
+      width: 100%;
+      font-size: 0.75rem;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    .checkpoint-table th, .checkpoint-table td {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .checkpoint-table th {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- Slide 1: Title -->
+      <section>
+        <div class="badge">SECURITY FOUNDATION 09 / CONTINUOUS HIL</div>
+        <h1 style="font-size: 2.2rem; line-height: 1.3;">
+          물리 하드웨어 HIL 테스트베드와<br>
+          <span class="highlight-cyan">지속적 무인 보안 검증(CI/CD)</span>
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 1.5rem;">
+          QEMU 에뮬레이션 한계 극복 &bull; USB 4채널 릴레이 자동 제어 &bull; UART 5대 체크포인트
+        </p>
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2rem;">
+          NVIDIA JetPack 7.2.1 / L4T R39.2.1 &bull; Linux 6.8 Noble &bull; Orin / Thor
+        </div>
+      </section>
+
+      <!-- Slide 2: Why HIL? -->
+      <section>
+        <h3>QEMU 가상 검증의 한계와 HIL의 필요성</h3>
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          <div class="box">
+            <h4 class="highlight-cyan">QEMU 가상 검증</h4>
+            <ul style="font-size: 0.85rem; line-height: 1.6; margin-top: 0.5rem;">
+              <li>PR 및 커밋 단계에서 신속한 소프트웨어 로직 검증</li>
+              <li>클라우드 표준 GitHub Actions 러너 100% 호환</li>
+              <li>하드웨어 비의존적 무제한 병렬 실행</li>
+              <li><strong>한계</strong>: 물리 eFuse 소각 전압, NVMe 신호 무결성, 하드웨어 RPMB 지연시간 검증 불가</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4 class="highlight-emerald">물리 HIL 테스트베드</h4>
+            <ul style="font-size: 0.85rem; line-height: 1.6; margin-top: 0.5rem;">
+              <li>실제 NVIDIA Jetson AGX Orin / Thor 실리콘 보드 직결</li>
+              <li>SoC eFuse 영구 소각 및 BootROM PKC 하드웨어 검증</li>
+              <li>물리 PCIe NVMe SSD 및 dm-verity 4KB DMA 성능 측정</li>
+              <li><strong>목표</strong>: 사람 개입 없는 100% 무인 24/7 보안 검증</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: USB Relay Automation -->
+      <section>
+        <h3>USB 4채널 릴레이 기반 전원/복구 모드 자동화</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          수동 버튼 누름 제거 &bull; 밀리초 단위 정밀 제어 &bull; 0955:7023 APX 모드 진입
+        </p>
+        <div class="grid-3" style="margin-top: 1.5rem;">
+          <div class="box" style="border-top: 4px solid var(--cyan);">
+            <div style="font-weight: 700; color: var(--cyan);">Channel 1: DC 19V</div>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-muted);">
+              메인 전원 인가 및 완전 방전 차단. 콜드 리부트 자동 수행.
+            </p>
+          </div>
+          <div class="box" style="border-top: 4px solid var(--emerald);">
+            <div style="font-weight: 700; color: var(--emerald);">Channel 2: Force Recov</div>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-muted);">
+              SoC Recovery 핀을 GND로 단락하여 전원 투입 시 APX 모드 유도.
+            </p>
+          </div>
+          <div class="box" style="border-top: 4px solid var(--amber);">
+            <div style="font-weight: 700; color: var(--amber);">Channel 3: Reset</div>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-muted);">
+              하드웨어 리셋 핀 펄스를 통해 부트로더 핫 리부트 트리거.
+            </p>
+          </div>
+        </div>
+        <div class="box" style="margin-top: 1.5rem; font-size: 0.8rem; text-align: left;">
+          <code>[시퀀스] 전원 차단 -> Recovery GND 단락 -> 전원 인가 -> 2.0초 대기 -> Recovery 해제 -> APX 0955:7023 감지</code>
+        </div>
+      </section>
+
+      <!-- Slide 4: Real-time Checkpoints -->
+      <section>
+        <h3>실시간 UART 직렬 보안 체크포인트 어설션</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          FTDI 115200 bps 콘솔 파싱 &bull; 5대 보안 기준 전수 합격 필수
+        </p>
+        <table class="checkpoint-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>보안 서브시스템</th>
+              <th>검증 패턴 (Regex)</th>
+              <th>보안 보장 내용</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color: var(--cyan); font-weight: bold;">CP1</td>
+              <td>BootROM Secure Boot</td>
+              <td><code>Secure Boot: Enabled</code></td>
+              <td>온칩 eFuse 해시와 RSA-3072 서명 일치</td>
+            </tr>
+            <tr>
+              <td style="color: var(--emerald); font-weight: bold;">CP2</td>
+              <td>OP-TEE OS & fTPM</td>
+              <td><code>Early fTPM TA Initialized</code></td>
+              <td>TrustZone 내부 fTPM 로드 및 RPMB 바인딩</td>
+            </tr>
+            <tr>
+              <td style="color: var(--amber); font-weight: bold;">CP3</td>
+              <td>Linux Kernel 6.8</td>
+              <td><code>ima: using TPM 2.0</code></td>
+              <td>KSPP 하드닝 및 fTPM PCR 10 해시 체이닝</td>
+            </tr>
+            <tr>
+              <td style="color: var(--rose); font-weight: bold;">CP4</td>
+              <td>dm-verity Storage</td>
+              <td><code>Root hash matched: 0 corruptions</code></td>
+              <td>4KB 머클 블록 무결성 온더플라이 검증</td>
+            </tr>
+            <tr>
+              <td style="color: var(--purple); font-weight: bold;">CP5</td>
+              <td>Secure mTLS 1.3</td>
+              <td><code>handshake verified via OP-TEE</code></td>
+              <td>평문 키 없는 Zero-Key 상호 TLS 인증</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Slide 5: Dual-Track CI/CD Matrix -->
+      <section>
+        <h3>듀얼 트랙 CI/CD 파이프라인 매트릭스</h3>
+        <div class="box" style="text-align: left; font-size: 0.85rem; line-height: 1.8;">
+          <p><span class="badge" style="margin: 0;">Cloud Runner</span> <strong>Track 1: QEMU 가상 머신 매트릭스 (`qemu-virtual`)</strong><br>
+          &bull; 모든 PR/커밋 대상 66개 단위 테스트 및 13개 공격 시나리오 시뮬레이션 고속 수행</p>
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.8rem 0;">
+          <p><span class="badge" style="margin: 0; border-color: var(--emerald); color: var(--emerald); background: rgba(52, 211, 153, 0.15);">Self-Hosted Runner</span> <strong>Track 2: 물리 하드웨어 HIL 매트릭스 (`hil-physical-orin`)</strong><br>
+          &bull; 실제 Jetson 보드 USB 릴레이 제어, Tegra 플래싱, UART 5대 체크포인트 무인 인증</p>
+        </div>
+      </section>
+
+      <!-- Slide 6: Summary -->
+      <section>
+        <h3>결론 및 핵심 요약</h3>
+        <div class="box" style="font-size: 0.95rem; line-height: 1.8; text-align: left;">
+          <ol style="margin-left: 1.5rem;">
+            <li><strong>물리 실리콘 검증의 완성</strong>: QEMU 시뮬레이션과 실제 물리 보드 검증의 간극을 HIL로 완벽 봉합.</li>
+            <li><strong>제로 터치(Zero-Touch) 릴레이 자동화</strong>: 사람의 물리 버튼 조작 없이 100% 재현 가능한 복구 모드 및 콜드 부팅 구축.</li>
+            <li><strong>5대 부팅 체크포인트 강제</strong>: 부팅 여부뿐 아니라 전 부팅 단계의 암호학적 무결성을 UART로 실시간 어설션.</li>
+          </ol>
+        </div>
+        <p style="margin-top: 2rem; color: var(--cyan); font-weight: 700; font-size: 1.1rem;">
+          Humanoid Security Platform &bull; Continuous Physical HIL Verification
+        </p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
+  <script>
+    Reveal.initialize({
+      controls: true,
+      progress: true,
+      center: true,
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      plugins: [ RevealHighlight ]
+    });
+  </script>
+</body>
+</html>

@@ -280,6 +280,29 @@ description: "Phased master execution plan from Phase 0 to Phase 7 with verifica
   - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
   - [x] Verify 100% pass across all 66 unit/integration tests and attack scenarios
 
+### Phase 12: CI/CD Automation & Physical Hardware-in-the-Loop (HIL) Testbed
+- [x] **12.1. HIL Testbed Architecture & Requirements (Design-First)**
+  - [x] `docs/requirements.md` & `docs/en/requirements.md`: Add `SRD-HIL-001`~`003` specifications
+  - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: Model physical deployment and test automation hazards
+  - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 11 HIL Testbed Architecture
+- [x] **12.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [x] `hil_testbed_architecture`: USB 4-channel relay, serial UART, and USB-C flashing wiring
+  - [x] `hil_automated_recovery_sequence`: Automated Force Recovery entry and checkpoint assertion sequence
+- [x] **12.3. HIL Test Orchestrator & Hardware Relay Controller (`tools/hil/`, `scripts/`)**
+  - [x] `tools/hil/usb_relay_ctrl.py`: USB multi-channel relay driver (Power, Recovery, Reset actuation)
+  - [x] `tools/hil/uart_checkpoint_checker.py`: FTDI/CH340 serial UART streaming and checkpoint parser
+  - [x] `scripts/hil_test_runner.py`: End-to-end HIL test orchestrator CLI
+- [x] **12.4. CI/CD GitHub Actions Dual-Matrix Pipeline (`.github/workflows/ci_security_verify.yml`)**
+  - [x] Matrix partitioning for `qemu-virtual` (cloud runner) and `hil-physical-orin` (self-hosted runner)
+  - [x] Implement automated HIL verification test suite (`tests/test_hil_automation.py`)
+- [x] **12.5. HIL Technology Guide & Reveal.js Presentation Deck**
+  - [x] `docs/guides/09_hil_testbed_and_hardware_ci.md` (ko/en)
+  - [x] `presentations/guide_09_hil_testbed_and_hardware_ci.html`
+  - [x] `presentations/index.html` update portal card for guide 09
+- [x] **12.6. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [x] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [x] Verify 100% pass across all unit/integration tests (67+ tests)
+
 ---
 
 ## 📝 Changelog

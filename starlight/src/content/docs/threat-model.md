@@ -139,3 +139,23 @@ description: "로봇 특화 공격 표면 분석, STRIDE 위협 매트릭스 및
   - 신규 슬롯 부팅 시도 카운터(최대 3회) 내에 부팅 성공 마크(`mark_successful`)를 찍지 못하면 부트로더/TF-A가 즉시 이전 활성 슬롯(`Slot A`)으로 자동 롤백 복구함.
 - **Dual-Signature OTA 번들 검증**:
   - OTA 패키지는 관제 CA의 RSA-3072 서명과 PQC ML-DSA-65 서명을 동시에 검증하여 네트워크 상의 위조 패키지 주입을 차단함.
+
+---
+
+## 9. 물리 하드웨어 플래싱 및 HIL 테스트베드 위협 모델 (HIL Testbed & Flashing Threat)
+
+### 9.1. 위협 분석: 물리 배포 및 자동화 테스트베드 위험
+1. **수동 조작 오류에 의한 하드웨어 벽돌화 (Human Flashing Error & Bricking)**:
+   - 복구 모드 진입이나 eFuse 소각 시 작업자의 케이블 분리, 버튼 타이밍 실수, 잘못된 키 해시 주입으로 고가의 로봇 컴퓨팅 보드가 영구 파손됨.
+2. **부팅 단계 침묵 실패 (Silent Boot Failure & Unasserted Checkpoints)**:
+   - 플래싱은 완료되었으나 Secure Boot가 비활성화된 채 부팅되거나, fTPM 디바이스 드라이버가 초기화되지 못해 보안 기능이 우회된 채 정상 부팅으로 오인되는 결함.
+3. **CI/CD 환경과 물리 하드웨어 테스트 간 불일치 (Virtual-to-Physical Gap)**:
+   - QEMU 가상 에뮬레이터에서는 통과하지만 실제 Tegra 온칩 메모리 타이밍, PCIe NVMe SSD 링크, 직렬 UART 통신에서 결함이 발생하는 환경 차이.
+
+### 9.2. HIL 자동화 및 다채널 릴레이 보안 통제 (HIL Automated Defense Controls)
+- **USB 다채널 릴레이 시퀀서 (Automated Power & Recovery Cycling)**:
+  - 사람의 물리적 조작 없이 USB 릴레이를 통해 전원(DC 19V), Force Recovery, Reset 라인을 밀리초 단위로 제어하여 APX 복구 모드 진입 및 콜드 부팅 시퀀스를 100% 재현 가능하게 자동화.
+- **실시간 UART 시리얼 보안 체크포인트 어설션 (Strict Checkpoint Assertion)**:
+  - FTDI/CH340 직렬 포트를 통해 BootROM -> TF-A BL31 -> OP-TEE OS -> Linux 6.8 부팅 로그를 실시간 파싱하고, `Secure Boot: Enabled`, `fTPM 2.0 probed`, `dm-verity verified` 필수 어설션이 충족되지 않으면 CI 빌드를 즉각 실패 처리.
+- **CI/CD 듀얼 매트릭스 분기 (QEMU Virtual & Physical HIL Matrix)**:
+  - 클라우드 가상 러너(`qemu-virtual`)와 로컬 하드웨어 테스트베드(`hil-physical-orin`)를 매트릭스로 결합하여 소프트웨어 로직과 물리 하드웨어 특성을 독립적/상호 보완적으로 검증.

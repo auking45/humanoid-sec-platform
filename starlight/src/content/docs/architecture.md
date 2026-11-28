@@ -263,3 +263,46 @@ NVIDIA Jetson Linux R39.2.1 (JetPack 7.2.1, Tegra234 Orin / Tegra264 Thor) 공�
    - 펌웨어 버전(Security Version Number)이 RPMB의 기록값보다 낮으면 정당한 제조사 서명이 있더라도 플래싱을 원천 차단함 (`ATK-13`).
 3. **Dual-Signature OTA 번들 배포**:
    - 패키지는 RSA-3072 및 PQC ML-DSA-65 듀얼 서명 컨테이너(`ota_payload.tar.dual.sig`)로 캡슐화되어 무결성이 100% 검증된 경우에만 슬롯 쓰기가 진행됨.
+
+---
+
+## 11. 물리 하드웨어 HIL(Hardware-in-the-Loop) 테스트 자동화 아키텍처
+
+실제 로봇 탑재용 NVIDIA Jetson 물리 하드웨어(Orin/Thor)를 대상으로 무인 자동화 검증을 수행하기 위한 **HIL 테스트베드 아키텍처**를 구축함:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Hardware-in-the-Loop (HIL) Testbed Architecture                     |
++-----------------------------------------------------------------------------------+
+| [CI/CD Automation Server (Self-Hosted Runner)]                                    |
+|   - Test Orchestrator: scripts/hil_test_runner.py                                 |
+|   - USB Relay Driver: tools/hil/usb_relay_ctrl.py (Power, Recovery, Reset lines)  |
+|   - Serial Log Analyzer: tools/hil/uart_checkpoint_checker.py                     |
++-----------------------------------------------------------------------------------+
+|        | (USB Control)           | (USB Data)               | (UART Serial 115200)|
+|        v                         v                          v                     |
+|  [USB 4-Ch Relay Module]   [USB-C Flashing Port]      [FTDI Serial Debug Cable]   |
+|   - Ch1: 19V DC Main Power    (odmfuse.sh / flash.sh)   (BootROM / TF-A / OP-TEE) |
+|   - Ch2: Force Recovery Pin                             (Kernel dmesg / sec-status|
+|   - Ch3: System Reset Pin                                                         |
+|        |                         |                          |                     |
++--------+-------------------------+--------------------------+---------------------+
+|        v                         v                          v                     |
+| [NVIDIA Jetson Physical Board (AGX Orin / Orin NX / Thor Platform)]               |
+|   - Tegra SoC (eFuse OTP, BootROM, ARM Cortex-A78AE / Neoverse-V3AE)              |
+|   - eMMC / NVMe Storage (EROFS + dm-verity Immutable Rootfs)                      |
+|   - Trusted Execution Environment (OP-TEE OS & Hardware fTPM 2.0)                 |
++-----------------------------------------------------------------------------------+
+```
+
+1. **자동 복구 모드 진입 시퀀서 (Automated Force Recovery Sequencer)**:
+   - USB 릴레이를 통해 전원 차단 -> Recovery 핀 활성화(GND 단락) -> 전원 인가 -> 2초 후 Recovery 핀 해제 시퀀스를 소프트웨어로 완벽히 자동화하여 사람의 수동 조작 없이 항상 `0955:7023 APX` 모드 진입 보장.
+2. **실시간 직렬 UART 부팅 체크포인트 스트리밍 (Real-Time Boot Assertion)**:
+   - 전원 인가 시점부터 FTDI UART 라인(`ttyUSB0`)을 열고 단계별 보안 서명 및 무결성 체크포인트 검증:
+     - Checkpoint 1: BootROM PKC 서명 검증 성공 (`[BootROM] PKC Signature Verification Passed`)
+     - Checkpoint 2: OP-TEE Early fTPM 로드 및 RPMB 바인딩 (`[OP-TEE] Early fTPM TA Initialized`)
+     - Checkpoint 3: Linux 6.8 KSPP 및 fTPM PCR 10 측정 개시 (`[Kernel] IMA: using TPM 2.0 for integrity logging`)
+     - Checkpoint 4: dm-verity 불변 파일시스템 마운트 (`[dm-verity] Root hash matched: 0 filesystem corruptions`)
+     - Checkpoint 5: Secure World mTLS 클라이언트 핸드셰이크 (`[mTLS] TLS 1.3 handshake verified via OP-TEE PKCS#11`)
+3. **CI/CD 가상(Virtual) 및 물리(Physical) 매트릭스 파이프라인**:
+   - 풀 리퀘스트 및 커밋마다 GitHub-hosted Runner에서 QEMU 가상 검증을 1차 수행하고, 물리 보드가 연결된 전용 테스트베드 환경에서 HIL 자동화 테스트를 병렬/후속 수행하여 결함을 100% 포착함.

@@ -1,0 +1,218 @@
+<svg viewBox="0 0 1270 408" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Hardware-in-the-Loop (HIL) Testbed Architecture</title>
+        <desc id="archify-diagram-description">Automated Multi-Channel USB Relay, Serial UART Streaming &amp; Jetson APX Recovery</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="0" data-composition-frame-label="HIL Host Controller Environment (Self-Hosted Runner)" x="50" y="70" width="1080" height="110" rx="8" class="c-security-group" stroke-width="1"/>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="NVIDIA Jetson Physical Compute Hardware (Orin/Thor)" x="190" y="230" width="1040" height="110" rx="12" class="c-region" stroke-width="1"/>
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 300 121.95 L 480 121.95" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ci_runner" data-edge-to="usb_relay_mod" data-edge-label="Actuate Power &amp; Recovery lines" data-edge-key="0" data-edge-id="c1" data-composition-points="300,121.95;480,121.95" data-composition-crossover="halo" data-composition-independent="true" d="M 300 121.95 L 480 121.95" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 480 144 L 432 144 Q 424 144 424 152 L 424 260" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="usb_relay_mod" data-edge-to="jetson_bootrom" data-edge-label="Drive Recovery pulse into APX mode" data-edge-key="1" data-edge-id="c2" data-composition-points="480,144;424,144;424,260" data-composition-crossover="halo" data-composition-independent="true" d="M 480 144 L 432 144 Q 424 144 424 152 L 424 260" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 284 160 L 284 260" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ci_runner" data-edge-to="jetson_bootrom" data-edge-label="Flash firmware via USB-C (odmfuse/flash.sh)" data-edge-key="2" data-edge-id="c3" data-composition-points="284,160;284,260" data-composition-crossover="halo" data-composition-independent="true" d="M 284 160 L 284 260" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:3">
+          <path data-graph-role="automatic-crossover-underlay" d="M 440 297 L 600 297" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="jetson_bootrom" data-edge-to="jetson_secure_world" data-edge-label="Authenticate BL31 &amp; OP-TEE" data-edge-key="3" data-edge-id="c4" data-composition-points="440,297;600,297" data-composition-crossover="halo" data-composition-independent="true" d="M 440 297 L 600 297" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:4">
+          <path data-graph-role="automatic-crossover-underlay" d="M 820 290 L 980 290" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="jetson_secure_world" data-edge-to="jetson_normal_world" data-edge-label="Boot Linux Kernel via PSCI" data-edge-key="4" data-edge-id="c5" data-composition-points="820,290;980,290" data-composition-crossover="halo" data-composition-independent="true" d="M 820 290 L 980 290" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1084 260 L 1084 160" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="jetson_normal_world" data-edge-to="uart_logger" data-edge-label="Stream dmesg &amp; sec-status logs" data-edge-key="5" data-edge-id="c6" data-composition-points="1084,260;1084,160" data-composition-crossover="halo" data-composition-independent="true" d="M 1084 260 L 1084 160" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 880 130 L 864 130 Q 856 130 856 122 L 856 84 Q 856 76 848 76 L 198 76 Q 190 76 190 84 L 190 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="uart_logger" data-edge-to="ci_runner" data-edge-label="Assert 5 Security Checkpoints" data-edge-key="6" data-edge-id="c7" data-composition-points="880,130;856,130;856,76;190,76;190,100" data-composition-crossover="halo" data-composition-independent="true" d="M 880 130 L 864 130 Q 856 130 856 122 L 856 84 Q 856 76 848 76 L 198 76 Q 190 76 190 84 L 190 100" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+
+        <!-- Components -->
+        <g id="node-ci_runner" data-node-id="ci_runner" data-node-label="CI HIL Test Orchestrator" tabindex="0" role="button" aria-label="Focus CI HIL Test Orchestrator, Ubuntu Self-Hosted Runner CLI, HIL Host Controller Environment (Self-Hosted Runner)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Ubuntu Self-Hosted Runner CLI" data-node-tag="Test Automation" data-node-context="HIL Host Controller Environment (Self-Hosted Runner)">
+          <title>CI HIL Test Orchestrator · Ubuntu Self-Hosted Runner CLI · HIL Host Controller Environment (Self-Hosted Runner) · Test Automation</title>
+          <rect x="80" y="100" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="80" y="100" width="220" height="60" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(86 106) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="190" y="128" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CI HIL Test Orchestrator</text>
+        <text data-detail="context" x="190" y="144" class="t-muted" font-size="9" text-anchor="middle">Ubuntu Self-Hosted Runner CLI</text>
+        <text data-detail="fine" x="190" y="152" class="t-backend" font-size="7" text-anchor="middle">Test Automation</text>
+        </g>
+
+        <g id="node-usb_relay_mod" data-node-id="usb_relay_mod" data-node-label="USB 4-Ch Relay Controller" tabindex="0" role="button" aria-label="Focus USB 4-Ch Relay Controller, 19V VDD / Recov / Reset Actuator, HIL Host Controller Environment (Self-Hosted Runner)" aria-pressed="false" data-node-kind="security" data-node-sublabel="19V VDD / Recov / Reset Actuator" data-node-tag="Hardware Control" data-node-context="HIL Host Controller Environment (Self-Hosted Runner)">
+          <title>USB 4-Ch Relay Controller · 19V VDD / Recov / Reset Actuator · HIL Host Controller Environment (Self-Hosted Runner) · Hardware Control</title>
+          <rect x="480" y="100" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="480" y="100" width="220" height="60" rx="8" class="c-security" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(486 106) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="590" y="128" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">USB 4-Ch Relay Controller</text>
+        <text data-detail="context" x="590" y="144" class="t-muted" font-size="9" text-anchor="middle">19V VDD / Recov / Reset Actuator</text>
+        <text data-detail="fine" x="590" y="152" class="t-security" font-size="7" text-anchor="middle">Hardware Control</text>
+        </g>
+
+        <g id="node-uart_logger" data-node-id="uart_logger" data-node-label="FTDI Serial UART Logger" tabindex="0" role="button" aria-label="Focus FTDI Serial UART Logger, 115200 bps Streaming Parser, HIL Host Controller Environment (Self-Hosted Runner)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="115200 bps Streaming Parser" data-node-tag="Console Monitor" data-node-context="HIL Host Controller Environment (Self-Hosted Runner)">
+          <title>FTDI Serial UART Logger · 115200 bps Streaming Parser · HIL Host Controller Environment (Self-Hosted Runner) · Console Monitor</title>
+          <rect x="880" y="100" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="880" y="100" width="220" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(886 106) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="990" y="128" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">FTDI Serial UART Logger</text>
+        <text data-detail="context" x="990" y="144" class="t-muted" font-size="9" text-anchor="middle">115200 bps Streaming Parser</text>
+        <text data-detail="fine" x="990" y="152" class="t-frontend" font-size="7" text-anchor="middle">Console Monitor</text>
+        </g>
+
+        <g id="node-jetson_bootrom" data-node-id="jetson_bootrom" data-node-label="Tegra SoC &amp; BootROM" tabindex="0" role="button" aria-label="Focus Tegra SoC &amp; BootROM, APX 0955:7023 or Cold Boot, NVIDIA Jetson Physical Compute Hardware (Orin/Thor)" aria-pressed="false" data-node-kind="security" data-node-sublabel="APX 0955:7023 or Cold Boot" data-node-tag="Target Hardware" data-node-context="NVIDIA Jetson Physical Compute Hardware (Orin/Thor)">
+          <title>Tegra SoC &amp; BootROM · APX 0955:7023 or Cold Boot · NVIDIA Jetson Physical Compute Hardware (Orin/Thor) · Target Hardware</title>
+          <rect x="220" y="260" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="220" y="260" width="220" height="60" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(226 266) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="330" y="288" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tegra SoC &amp; BootROM</text>
+        <text data-detail="context" x="330" y="304" class="t-muted" font-size="9" text-anchor="middle">APX 0955:7023 or Cold Boot</text>
+        <text data-detail="fine" x="330" y="312" class="t-security" font-size="7" text-anchor="middle">Target Hardware</text>
+        </g>
+
+        <g id="node-jetson_secure_world" data-node-id="jetson_secure_world" data-node-label="OP-TEE OS &amp; Hardware fTPM" tabindex="0" role="button" aria-label="Focus OP-TEE OS &amp; Hardware fTPM, S-EL1 Trusted Execution Env, NVIDIA Jetson Physical Compute Hardware (Orin/Thor)" aria-pressed="false" data-node-kind="security" data-node-sublabel="S-EL1 Trusted Execution Env" data-node-tag="TrustZone Enclave" data-node-context="NVIDIA Jetson Physical Compute Hardware (Orin/Thor)">
+          <title>OP-TEE OS &amp; Hardware fTPM · S-EL1 Trusted Execution Env · NVIDIA Jetson Physical Compute Hardware (Orin/Thor) · TrustZone Enclave</title>
+          <rect x="600" y="260" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="600" y="260" width="220" height="60" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(606 266) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="710" y="288" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OP-TEE OS &amp; Hardware fTPM</text>
+        <text data-detail="context" x="710" y="304" class="t-muted" font-size="9" text-anchor="middle">S-EL1 Trusted Execution Env</text>
+        <text data-detail="fine" x="710" y="312" class="t-security" font-size="7" text-anchor="middle">TrustZone Enclave</text>
+        </g>
+
+        <g id="node-jetson_normal_world" data-node-id="jetson_normal_world" data-node-label="Linux 6.8 Noble &amp; dm-verity" tabindex="0" role="button" aria-label="Focus Linux 6.8 Noble &amp; dm-verity, KSPP Hardened + IMA + mTLS, NVIDIA Jetson Physical Compute Hardware (Orin/Thor)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="KSPP Hardened + IMA + mTLS" data-node-tag="Normal World OS" data-node-context="NVIDIA Jetson Physical Compute Hardware (Orin/Thor)">
+          <title>Linux 6.8 Noble &amp; dm-verity · KSPP Hardened + IMA + mTLS · NVIDIA Jetson Physical Compute Hardware (Orin/Thor) · Normal World OS</title>
+          <rect x="980" y="260" width="220" height="60" rx="8" class="c-mask"/>
+          <rect x="980" y="260" width="220" height="60" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(986 266) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="288" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Linux 6.8 Noble &amp; dm-verity</text>
+        <text data-detail="context" x="1090" y="304" class="t-muted" font-size="9" text-anchor="middle">KSPP Hardened + IMA + mTLS</text>
+        <text data-detail="fine" x="1090" y="312" class="t-backend" font-size="7" text-anchor="middle">Normal World OS</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g data-detail="context" data-edge-from="ci_runner" data-edge-to="usb_relay_mod" data-edge-label="Actuate Power &amp; Recovery lines" data-edge-key="0" data-edge-id="c1">
+          <rect x="313" y="101.95" width="154" height="14" rx="3" class="c-mask"/>
+          <text x="390" y="111.95" class="t-edge-emphasis" font-size="8" text-anchor="middle">Actuate Power &amp; Recovery lines</text>
+        </g>
+        <g data-detail="context" data-edge-from="usb_relay_mod" data-edge-to="jetson_bootrom" data-edge-label="Drive Recovery pulse into APX mode" data-edge-key="1" data-edge-id="c2">
+          <rect x="337.4" y="182" width="173.2" height="14" rx="3" class="c-mask"/>
+          <text x="424" y="192" class="t-edge-security" font-size="8" text-anchor="middle">Drive Recovery pulse into APX mode</text>
+        </g>
+        <g data-detail="context" data-edge-from="ci_runner" data-edge-to="jetson_bootrom" data-edge-label="Flash firmware via USB-C (odmfuse/flash.sh)" data-edge-key="2" data-edge-id="c3">
+          <rect x="61.60000000000001" y="203" width="216.4" height="14" rx="3" class="c-mask"/>
+          <text x="169.8" y="213" class="t-edge-emphasis" font-size="8" text-anchor="middle">Flash firmware via USB-C (odmfuse/flash.sh)</text>
+        </g>
+        <g data-detail="context" data-edge-from="jetson_bootrom" data-edge-to="jetson_secure_world" data-edge-label="Authenticate BL31 &amp; OP-TEE" data-edge-key="3" data-edge-id="c4">
+          <rect x="452.6" y="277" width="134.8" height="14" rx="3" class="c-mask"/>
+          <text x="520" y="287" class="t-edge-security" font-size="8" text-anchor="middle">Authenticate BL31 &amp; OP-TEE</text>
+        </g>
+        <g data-detail="context" data-edge-from="jetson_secure_world" data-edge-to="jetson_normal_world" data-edge-label="Boot Linux Kernel via PSCI" data-edge-key="4" data-edge-id="c5">
+          <rect x="832.6" y="270" width="134.8" height="14" rx="3" class="c-mask"/>
+          <text x="900" y="280" class="t-edge-emphasis" font-size="8" text-anchor="middle">Boot Linux Kernel via PSCI</text>
+        </g>
+        <g data-detail="context" data-edge-from="jetson_normal_world" data-edge-to="uart_logger" data-edge-label="Stream dmesg &amp; sec-status logs" data-edge-key="5" data-edge-id="c6">
+          <rect x="1007" y="240" width="154" height="14" rx="3" class="c-mask"/>
+          <text x="1084" y="250" class="t-edge-emphasis" font-size="8" text-anchor="middle">Stream dmesg &amp; sec-status logs</text>
+        </g>
+        <g data-detail="context" data-edge-from="uart_logger" data-edge-to="ci_runner" data-edge-label="Assert 5 Security Checkpoints" data-edge-key="6" data-edge-id="c7">
+          <rect x="781.4" y="83" width="149.2" height="14" rx="3" class="c-mask"/>
+          <text x="856" y="93" class="t-edge-security" font-size="8" text-anchor="middle">Assert 5 Security Checkpoints</text>
+        </g>
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="security-group" data-composition-frame-label="HIL Host Controller Environment (Self-Hosted Runner)">
+          <rect data-graph-role="structural-frame-label-mask" x="198" y="80" width="290.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="202" y="93" class="t-security" font-size="9" font-weight="600">HIL Host Controller Environment (Self-Hosted Runner)</text>
+        </g>
+
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="NVIDIA Jetson Physical Compute Hardware (Orin/Thor)">
+          <rect data-graph-role="structural-frame-label-mask" x="432" y="240" width="285.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="436" y="253" class="t-cloud" font-size="9" font-weight="600">NVIDIA Jetson Physical Compute Hardware (Orin/Thor)</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="372" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="392" data-legend-width="93">
+            <rect x="40" y="383" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="392" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          </g>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="392" data-legend-width="87">
+            <rect x="155" y="383" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="392" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="264" data-legend-baseline="392" data-legend-width="93">
+            <rect x="264" y="383" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="286" y="392" class="t-muted" font-size="10" font-weight="500">Security</text>
+          </g>
+        </g>
+      </svg>

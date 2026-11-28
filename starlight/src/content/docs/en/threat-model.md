@@ -137,3 +137,23 @@ Humanoid robots possess high-torque BLDC actuators and operate in close physical
   - If the new slot fails to boot and report success within 3 boot attempts, the bootloader automatically reverts to the previous working slot.
 - **Dual-Signed OTA Bundle Validation**:
   - OTA packages enforce dual signature verification (RSA-3072 + ML-DSA-65) to neutralize package tampering across wireless transit.
+
+---
+
+## 9. Physical Hardware Flashing & HIL Testbed Threat Model
+
+### 9.1. Threat Analysis: Deployment Hazards & Test Automation Failures
+1. **Manual Operator Errors & Irreversible Hard-Bricking**:
+   - Human button pressing mistakes, timing errors during Force Recovery, or incorrect fuse hash burning cause permanent compute board destruction.
+2. **Silent Boot Failures & Unasserted Checkpoints**:
+   - Flashing completes successfully, but the system boots with Secure Boot unintentionally disabled or fTPM drivers unprobed, resulting in silent security regressions.
+3. **Virtual-to-Physical Environmental Divergence**:
+   - Tests pass cleanly under QEMU virtual emulation but fail on physical Tegra SoC silicon due to hardware PCIe NVMe links, eMMC RPMB hardware timing, or UART baud errors.
+
+### 9.2. HIL Automation & Multi-Channel Relay Defense Controls
+- **Automated USB Relay Power & Recovery Sequencer**:
+  - Programmable multi-channel USB relays actuate Power (DC 19V), Force Recovery, and Reset pins with millisecond precision, ensuring 100% reproducible cold power cycling and APX recovery mode entry without manual touch.
+- **Real-Time UART Serial Checkpoint Assertion**:
+  - Hardware FTDI/CH340 serial lines continuously capture boot output across BootROM, TF-A, OP-TEE, and Linux 6.8, asserting essential checkpoints (`Secure Boot: Enabled`, `fTPM 2.0 probed`, `dm-verity verified`). Any missing checkpoint triggers an immediate CI failure.
+- **CI/CD Dual-Matrix Partitioning (Virtual QEMU & Physical HIL)**:
+  - GitHub Actions matrix orchestrates `qemu-virtual` in cloud runners alongside `hil-physical-orin` on self-hosted runners, ensuring comprehensive coverage across both emulation and physical silicon.

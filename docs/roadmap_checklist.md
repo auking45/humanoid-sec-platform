@@ -278,27 +278,27 @@
   - [x] 전체 단위/통합 테스트 66개 및 공격 시뮬레이션 13종 100% 통과 확인
 
 ### Phase 12: CI/CD 자동화 강화 및 실제 하드웨어 대상 HIL(Hardware-in-the-Loop) 테스트베드
-- [ ] **12.1. HIL 테스트 자동화 및 CI/CD 아키텍처 설계 (Design-First)**
+- [x] **12.1. HIL 테스트 자동화 및 CI/CD 아키텍처 설계 (Design-First)**
   - [x] `docs/requirements.md` & `docs/en/requirements.md`: `SRD-HIL-001`~`003` 명세 추가
   - [x] `docs/threat_model.md` & `docs/en/threat_model.md`: 물리 배포 및 테스트베드 위험 모델링
   - [x] `docs/architecture.md` & `docs/en/architecture.md`: Section 11 HIL 테스트베드 아키텍처 명세
-- [ ] **12.2. Archify 기반 HIL 테스트베드 및 릴레이 제어 다이어그램 구축 (`docs/diagrams/`)**
-  - [ ] `hil_testbed_architecture`: USB 4채널 릴레이, 직렬 UART, USB-C 플래시 포트 배선도
-  - [ ] `hil_automated_recovery_sequence`: 자동 Force Recovery 모드 진입 및 부팅 체크포인트 검증 시퀀스
-- [ ] **12.3. HIL 테스트 오케스트레이터 및 하드웨어 릴레이 컨트롤러 구현 (`tools/hil/`, `scripts/`)**
-  - [ ] `tools/hil/usb_relay_ctrl.py`: USB 다채널 릴레이 제어 드라이버 (전원, 복구, 리셋 핀 트리거)
-  - [ ] `tools/hil/uart_checkpoint_checker.py`: FTDI/CH340 직렬 UART 스트리밍 캡처 및 보안 체크포인트 파서
-  - [ ] `scripts/hil_test_runner.py`: HIL 엔드투엔드 테스트 오케스트레이터 CLI
-- [ ] **12.4. CI/CD GitHub Actions 파이프라인 매트릭스 확장 (`.github/workflows/ci_security_verify.yml`)**
-  - [ ] `qemu-virtual` (클라우드 러너) 및 `hil-physical-orin` (Self-hosted 러너) 듀얼 매트릭스 분기
-  - [ ] HIL 시뮬레이션 및 단위 검증 테스트 슈트(`tests/test_hil_automation.py`) 구축
-- [ ] **12.5. HIL 테스트 자동화 기술 입문 가이드 및 Reveal.js 세미나 슬라이드 제작**
-  - [ ] `docs/guides/09_hil_testbed_and_hardware_ci.md` (ko/en)
-  - [ ] `presentations/guide_09_hil_testbed_and_hardware_ci.html`
-  - [ ] `presentations/index.html` 슬라이드 포털 카드 추가
-- [ ] **12.6. Astro Starlight 기술 문서 포털 동기화 및 전체 검증**
-  - [ ] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
-  - [ ] 전체 단위/통합 테스트 슈트(67개 이상) 100% 통과 확인
+- [x] **12.2. Archify 기반 HIL 테스트베드 및 릴레이 제어 다이어그램 구축 (`docs/diagrams/`)**
+  - [x] `hil_testbed_architecture`: USB 4채널 릴레이, 직렬 UART, USB-C 플래시 포트 배선도
+  - [x] `hil_automated_recovery_sequence`: 자동 Force Recovery 모드 진입 및 부팅 체크포인트 검증 시퀀스
+- [x] **12.3. HIL 테스트 오케스트레이터 및 하드웨어 릴레이 컨트롤러 구현 (`tools/hil/`, `scripts/`)**
+  - [x] `tools/hil/usb_relay_ctrl.py`: USB 다채널 릴레이 제어 드라이버 (전원, 복구, 리셋 핀 트리거)
+  - [x] `tools/hil/uart_checkpoint_checker.py`: FTDI/CH340 직렬 UART 스트리밍 캡처 및 보안 체크포인트 파서
+  - [x] `scripts/hil_test_runner.py`: HIL 엔드투엔드 테스트 오케스트레이터 CLI
+- [x] **12.4. CI/CD GitHub Actions 파이프라인 매트릭스 확장 (`.github/workflows/ci_security_verify.yml`)**
+  - [x] `qemu-virtual` (클라우드 러너) 및 `hil-physical-orin` (Self-hosted 러너) 듀얼 매트릭스 분기
+  - [x] HIL 시뮬레이션 및 단위 검증 테스트 슈트(`tests/test_hil_automation.py`) 구축
+- [x] **12.5. HIL 테스트 자동화 기술 입문 가이드 및 Reveal.js 세미나 슬라이드 제작**
+  - [x] `docs/guides/09_hil_testbed_and_hardware_ci.md` (ko/en)
+  - [x] `presentations/guide_09_hil_testbed_and_hardware_ci.html`
+  - [x] `presentations/index.html` 슬라이드 포털 카드 추가
+- [x] **12.6. Astro Starlight 기술 문서 포털 동기화 및 전체 검증**
+  - [x] `scripts/sync_docs_to_starlight.py` 및 사이드바 갱신
+  - [x] 전체 단위/통합 테스트 슈트(67개 이상) 100% 통과 확인
 
 ---
 

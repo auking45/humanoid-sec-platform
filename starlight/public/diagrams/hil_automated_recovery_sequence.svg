@@ -1,0 +1,202 @@
+<svg viewBox="0 0 1160 720" data-sequence-column-fit="spread" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="sequence">
+        <title id="archify-diagram-title">HIL Automated Recovery &amp; Security Checkpoint Assertion</title>
+        <desc id="archify-diagram-description">Multi-Channel USB Relay Power Sequencing, APX Flashing &amp; Serial Checkpoint Verification</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Time Segments -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="0" x="48" y="140" width="1064" height="140" rx="10" class="c-lane" stroke-width="1"/>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="1" x="48" y="290" width="1064" height="140" rx="10" class="c-lane" stroke-width="1"/>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="2" x="48" y="440" width="1064" height="150" rx="10" class="c-lane" stroke-width="1"/>
+
+        <!-- Lifelines -->
+        <path d="M 157 142 L 157 624" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 446.3333333333333 142 L 446.3333333333333 624" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 735.6666666666666 142 L 735.6666666666666 624" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 1025 142 L 1025 624" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+
+        <!-- Activations -->
+        <rect x="152" y="150" width="10" height="430" rx="3" class="c-mask"/>
+        <rect x="152" y="150" width="10" height="430" rx="3" class="c-backend" stroke-width="1"/>
+        <rect x="441.3333333333333" y="155" width="10" height="255" rx="3" class="c-mask"/>
+        <rect x="441.3333333333333" y="155" width="10" height="255" rx="3" class="c-security" stroke-width="1"/>
+        <rect x="730.6666666666666" y="315" width="10" height="185" rx="3" class="c-mask"/>
+        <rect x="730.6666666666666" y="315" width="10" height="185" rx="3" class="c-security" stroke-width="1"/>
+        <rect x="1020" y="475" width="10" height="55" rx="3" class="c-mask"/>
+        <rect x="1020" y="475" width="10" height="55" rx="3" class="c-frontend" stroke-width="1"/>
+
+        <!-- Messages -->
+        <g data-edge-from="runner" data-edge-to="relay" data-edge-label="1. CUT POWER: De-energize 19V DC supply (Ch1 OPEN)" data-edge-key="0" data-edge-id="msg-cut-pwr">
+          <path data-composition-edge-from="runner" data-composition-edge-to="relay" data-composition-edge-id="msg-cut-pwr" data-composition-points="164,160;439.3333333333333,160" d="M 164 160 L 439.3333333333333 160" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="130.66666666666663" y="140" width="342" height="18" rx="3" class="c-mask"/>
+          <text x="301.66666666666663" y="150" class="t-edge-emphasis" font-size="11" text-anchor="middle">1. CUT POWER: De-energize 19V DC supply (Ch1 OPEN)</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="relay" data-edge-label="2. HOLD RECOVERY: Pull Force Recovery pin to GND (Ch2 CLOSED)" data-edge-key="1" data-edge-id="msg-hold-rec">
+          <path data-composition-edge-from="runner" data-composition-edge-to="relay" data-composition-edge-id="msg-hold-rec" data-composition-points="164,200;439.3333333333333,200" d="M 164 200 L 439.3333333333333 200" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <g data-detail="context">
+          <rect x="94.36666666666665" y="180" width="414.59999999999997" height="18" rx="3" class="c-mask"/>
+          <text x="301.66666666666663" y="190" class="t-edge-security" font-size="11" text-anchor="middle">2. HOLD RECOVERY: Pull Force Recovery pin to GND (Ch2 CLOSED)</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="relay" data-edge-label="3. POWER ON: Apply 19V DC and release Recovery after 2.0s" data-edge-key="2" data-edge-id="msg-pwr-on">
+          <path data-composition-edge-from="runner" data-composition-edge-to="relay" data-composition-edge-id="msg-pwr-on" data-composition-points="164,240;439.3333333333333,240" d="M 164 240 L 439.3333333333333 240" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="107.56666666666663" y="220" width="388.2" height="18" rx="3" class="c-mask"/>
+          <text x="301.66666666666663" y="230" class="t-edge-emphasis" font-size="11" text-anchor="middle">3. POWER ON: Apply 19V DC and release Recovery after 2.0s</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="jetson" data-edge-label="4. POLL USB: Detect NVIDIA APX Recovery device (0955:7023)" data-edge-key="3" data-edge-id="msg-poll-usb">
+          <path data-composition-edge-from="runner" data-composition-edge-to="jetson" data-composition-edge-id="msg-poll-usb" data-composition-points="164,320;728.6666666666666,320" d="M 164 320 L 728.6666666666666 320" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="248.93333333333334" y="300" width="394.79999999999995" height="18" rx="3" class="c-mask"/>
+          <text x="446.3333333333333" y="310" class="t-edge-emphasis" font-size="11" text-anchor="middle">4. POLL USB: Detect NVIDIA APX Recovery device (0955:7023)</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="jetson" data-edge-label="5. FLASH FIRMWARE: Deploy signed bootloader, EKB, &amp; dm-verity rootfs" data-edge-key="4" data-edge-id="msg-flash">
+          <path data-composition-edge-from="runner" data-composition-edge-to="jetson" data-composition-edge-id="msg-flash" data-composition-points="164,360;728.6666666666666,360" d="M 164 360 L 728.6666666666666 360" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="215.93333333333334" y="340" width="460.79999999999995" height="18" rx="3" class="c-mask"/>
+          <text x="446.3333333333333" y="350" class="t-edge-emphasis" font-size="11" text-anchor="middle">5. FLASH FIRMWARE: Deploy signed bootloader, EKB, &amp; dm-verity rootfs</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="relay" data-edge-label="6. COLD REBOOT: Power cycle board to trigger cold production boot" data-edge-key="5" data-edge-id="msg-cold-boot">
+          <path data-composition-edge-from="runner" data-composition-edge-to="relay" data-composition-edge-id="msg-cold-boot" data-composition-points="164,400;439.3333333333333,400" d="M 164 400 L 439.3333333333333 400" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+        <g data-detail="context">
+          <rect x="81.16666666666663" y="380" width="441" height="18" rx="3" class="c-mask"/>
+          <text x="301.66666666666663" y="390" class="t-muted" font-size="11" text-anchor="middle">6. COLD REBOOT: Power cycle board to trigger cold production boot</text>
+        </g>
+        </g>
+
+        <g data-edge-from="jetson" data-edge-to="uart" data-edge-label="7. STREAM BOOT LOG: Emit BootROM, TF-A, OP-TEE, &amp; Kernel dmesg" data-edge-key="6" data-edge-id="msg-stream">
+          <path data-composition-edge-from="jetson" data-composition-edge-to="uart" data-composition-edge-id="msg-stream" data-composition-points="742.6666666666666,480;1018,480" d="M 742.6666666666666 480 L 1018 480" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="669.7333333333332" y="460" width="421.2" height="18" rx="3" class="c-mask"/>
+          <text x="880.3333333333333" y="470" class="t-edge-emphasis" font-size="11" text-anchor="middle">7. STREAM BOOT LOG: Emit BootROM, TF-A, OP-TEE, &amp; Kernel dmesg</text>
+        </g>
+        </g>
+
+        <g data-edge-from="uart" data-edge-to="runner" data-edge-label="8. ASSERT 5 CHECKPOINTS: Verify PKC, fTPM, KSPP, dm-verity, &amp; mTLS" data-edge-key="7" data-edge-id="msg-assert">
+          <path data-composition-edge-from="uart" data-composition-edge-to="runner" data-composition-edge-id="msg-assert" data-composition-points="1018,520;164,520" d="M 1018 520 L 164 520" class="a-security" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <g data-detail="context">
+          <rect x="367.20000000000005" y="500" width="447.59999999999997" height="18" rx="3" class="c-mask"/>
+          <text x="591" y="510" class="t-edge-security" font-size="11" text-anchor="middle">8. ASSERT 5 CHECKPOINTS: Verify PKC, fTPM, KSPP, dm-verity, &amp; mTLS</text>
+        </g>
+        </g>
+
+        <g data-edge-from="runner" data-edge-to="relay" data-edge-label="9. HIL TEST SUCCESS: Final standby power profile certified" data-edge-key="8" data-edge-id="msg-report">
+          <path data-composition-edge-from="runner" data-composition-edge-to="relay" data-composition-edge-id="msg-report" data-composition-points="164,560;439.3333333333333,560" d="M 164 560 L 439.3333333333333 560" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-detail="context">
+          <rect x="104.26666666666665" y="540" width="394.79999999999995" height="18" rx="3" class="c-mask"/>
+          <text x="301.66666666666663" y="550" class="t-edge-emphasis" font-size="11" text-anchor="middle">9. HIL TEST SUCCESS: Final standby power profile certified</text>
+        </g>
+        </g>
+
+        <!-- Segment Labels -->
+        <g data-graph-role="segment-label" data-segment-id="0">
+          <rect x="474.66666666666663" y="134" width="211.6" height="18" rx="3" class="c-mask"/>
+          <text x="480.66666666666663" y="147" class="t-muted" font-size="9" font-weight="600">1. Automated Force Recovery Sequencing</text>
+        </g>
+        <g data-graph-role="segment-label" data-segment-id="1">
+          <rect x="56" y="268" width="201.20000000000002" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="281" class="t-muted" font-size="9" font-weight="600">2. Production Flashing &amp; Cold Reboot</text>
+        </g>
+        <g data-graph-role="segment-label" data-segment-id="2">
+          <rect x="56" y="418" width="258.4" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="431" class="t-muted" font-size="9" font-weight="600">3. Real-Time UART Security Checkpoint Assertion</text>
+        </g>
+
+        <!-- Participants -->
+        <g id="node-runner" data-node-id="runner" data-node-label="CI HIL Runner" tabindex="0" role="button" aria-label="Focus CI HIL Runner, Test Automation Engine, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Test Automation Engine" data-node-context="Sequence participant">
+          <title>CI HIL Runner · Test Automation Engine · Sequence participant</title>
+          <rect x="62" y="72" width="190" height="60" rx="6" class="c-mask"/>
+          <rect x="62" y="72" width="190" height="60" rx="6" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(68 78) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="157" y="108" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CI HIL Runner</text>
+          <text data-detail="context" x="157" y="122" class="t-muted" font-size="7" text-anchor="middle">Test Automation Engine</text>
+        </g>
+
+        <g id="node-relay" data-node-id="relay" data-node-label="USB 4-Ch Relay" tabindex="0" role="button" aria-label="Focus USB 4-Ch Relay, Power &amp; Recovery Actuator, Sequence participant" aria-pressed="false" data-node-kind="security" data-node-sublabel="Power &amp; Recovery Actuator" data-node-context="Sequence participant">
+          <title>USB 4-Ch Relay · Power &amp; Recovery Actuator · Sequence participant</title>
+          <rect x="351.3333333333333" y="72" width="190" height="60" rx="6" class="c-mask"/>
+          <rect x="351.3333333333333" y="72" width="190" height="60" rx="6" class="c-security" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(357.3333333333333 78) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="446.3333333333333" y="108" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">USB 4-Ch Relay</text>
+          <text data-detail="context" x="446.3333333333333" y="122" class="t-muted" font-size="7" text-anchor="middle">Power &amp; Recovery Actuator</text>
+        </g>
+
+        <g id="node-jetson" data-node-id="jetson" data-node-label="Jetson Orin Board" tabindex="0" role="button" aria-label="Focus Jetson Orin Board, Tegra Hardware SoC, Sequence participant" aria-pressed="false" data-node-kind="security" data-node-sublabel="Tegra Hardware SoC" data-node-context="Sequence participant">
+          <title>Jetson Orin Board · Tegra Hardware SoC · Sequence participant</title>
+          <rect x="640.6666666666666" y="72" width="190" height="60" rx="6" class="c-mask"/>
+          <rect x="640.6666666666666" y="72" width="190" height="60" rx="6" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(646.6666666666666 78) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="735.6666666666666" y="108" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Jetson Orin Board</text>
+          <text data-detail="context" x="735.6666666666666" y="122" class="t-muted" font-size="7" text-anchor="middle">Tegra Hardware SoC</text>
+        </g>
+
+        <g id="node-uart" data-node-id="uart" data-node-label="UART Checker" tabindex="0" role="button" aria-label="Focus UART Checker, FTDI Serial Parser, Sequence participant" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="FTDI Serial Parser" data-node-context="Sequence participant">
+          <title>UART Checker · FTDI Serial Parser · Sequence participant</title>
+          <rect x="930" y="72" width="190" height="60" rx="6" class="c-mask"/>
+          <rect x="930" y="72" width="190" height="60" rx="6" class="c-frontend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(936 78) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1025" y="108" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">UART Checker</text>
+          <text data-detail="context" x="1025" y="122" class="t-muted" font-size="7" text-anchor="middle">FTDI Serial Parser</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="40" y="646" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="666" data-legend-width="118">
+            <path d="M 40 663 L 74 663" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+            <text x="83" y="666" class="t-muted" font-size="10" font-weight="500">main request</text>
+          </g>
+          <g data-legend-semantic-kind="return" data-legend-x="180" data-legend-baseline="666" data-legend-width="81">
+            <path d="M 180 663 L 214 663" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+            <text x="223" y="666" class="t-muted" font-size="10" font-weight="500">return</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-x="283" data-legend-baseline="666" data-legend-width="93">
+            <path d="M 283 663 L 317 663" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+            <text x="326" y="666" class="t-muted" font-size="10" font-weight="500">security</text>
+          </g>
+        </g>
+      </svg>

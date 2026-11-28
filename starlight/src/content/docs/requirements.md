@@ -25,6 +25,7 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 - `SRD-PQC-xxx`: 양자 내성 암호(PQC) 및 하이브리드 키 교환/서명 요구사항
 - `SRD-SAFE-xxx`: 기능 안전 및 Secure World 긴급 제동 킬스위치(Fail-Safe Kill-Switch) 요구사항
 - `SRD-OTA-xxx`: A/B 듀얼 슬롯 안전 OTA 및 eMMC RPMB 안티롤백 복구 요구사항
+- `SRD-HIL-xxx`: 물리 하드웨어 HIL(Hardware-in-the-Loop) 테스트 자동화 및 릴레이 제어 요구사항
 - `SRD-ENV-xxx`: 개발 및 빌드 환경(DevContainer, CI/CD) 요구사항
 
 ---
@@ -133,7 +134,17 @@ description: "부팅 체인, 커널, TEE, 무결성 측정, HSM 및 통신 보�
 
 ---
 
-### 2.12. 개발 및 빌드 환경 (`SRD-ENV`)
+### 2.12. 물리 하드웨어 HIL 테스트 자동화 및 릴레이 제어 (`SRD-HIL`)
+
+| ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-HIL-001** | USB 릴레이 기반 물리 전원 및 Force Recovery 자동 제어 | **MUST** | CI Self-hosted Runner가 USB 다채널 릴레이(Power, Recovery, Reset)를 제어하여 보드 수동 조작 없이 전원 차단, 복구 모드 진입, 리셋을 완전 자동화. | HIL 테스트 러너 명령으로 APX 복구 모드 진입(0955:7023/7223) 및 콜드 부팅 시퀀스 100% 자동 전환. | `tests/test_hil_automation.py` |
+| **SRD-HIL-002** | UART 시리얼 콘솔 감시 및 부팅 체크포인트 어설션 | **MUST** | 물리 보드의 FTDI/CH340 직렬 UART 콘솔(115200 bps) 출력을 실시간 스트리밍 캡처하여 BootROM, TF-A, OP-TEE, 커널 dmesg 보안 체크포인트를 정규식 어설션. | `Secure Boot: Enabled`, `fTPM 2.0 probed`, `dm-verity filesystem integrity verified` 문자열 감지 실패 시 CI 즉각 실패. | `tests/test_hil_automation.py` |
+| **SRD-HIL-003** | CI/CD QEMU 가상 검증 및 HIL 물리 테스트 매트릭스 분기 | **MUST** | GitHub Actions 파이프라인에서 QEMU 가상 검증(`qemu-virtual`)과 하드웨어 테스트베드(`hil-physical-orin`)를 매트릭스로 분기하여 물리 보드 유무에 무관하게 결정론적 검증 보장. | Self-hosted runner 태그 기반 물리 보드 자동 감지 및 시뮬레이션 폴백 모드 지원. | `.github/workflows/ci_security_verify.yml` |
+
+---
+
+### 2.13. 개발 및 빌드 환경 (`SRD-ENV`)
 
 | ID | 요구사항 명칭 | 중요도 | 상세 내용 | 검증 기준 (Acceptance Criteria) | 검증 테스트 |
 | :---: | :--- | :---: | :--- | :--- | :---: |

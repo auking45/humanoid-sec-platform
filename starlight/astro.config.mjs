@@ -81,6 +81,7 @@ export default defineConfig({
             { label: '06. 양자 내성 암호 (PQC/Hybrid)', translations: { en: '06. Post-Quantum Cryptography (PQC)' }, slug: 'guides/06-post-quantum-cryptography-pqc' },
             { label: '07. 기능 안전 & 긴급 제동 킬스위치', translations: { en: '07. Functional Safety & Kill-Switch' }, slug: 'guides/07-functional-safety-and-emergency-killswitch' },
             { label: '08. 보안 A/B OTA & 롤백 방지', translations: { en: '08. Secure A/B OTA & Anti-Rollback' }, slug: 'guides/08-secure-ab-ota-and-anti-rollback' },
+            { label: '09. 물리 하드웨어 HIL 테스트베드', translations: { en: '09. Physical Hardware HIL Testbed' }, slug: 'guides/09-hil-testbed-and-hardware-ci' },
           ],
         },
         {
@@ -125,6 +126,7 @@ export default defineConfig({
             { label: '06. 양자 내성 암호 & 하이브리드 슬라이드', translations: { en: '06. Post-Quantum Cryptography Slides' }, link: '/humanoid-sec-platform/presentations/guide_06_post_quantum_cryptography_pqc.html', attrs: { target: '_blank' } },
             { label: '07. 기능 안전 & 긴급 제동 킬스위치 슬라이드', translations: { en: '07. Safety Kill-Switch Slides' }, link: '/humanoid-sec-platform/presentations/guide_07_functional_safety_and_emergency_killswitch.html', attrs: { target: '_blank' } },
             { label: '08. 보안 A/B OTA & 롤백 방지 슬라이드', translations: { en: '08. Secure A/B OTA & Anti-Rollback Slides' }, link: '/humanoid-sec-platform/presentations/guide_08_secure_ab_ota_and_anti_rollback.html', attrs: { target: '_blank' } },
+            { label: '09. 물리 하드웨어 HIL 테스트베드 슬라이드', translations: { en: '09. Physical Hardware HIL Slides' }, link: '/humanoid-sec-platform/presentations/guide_09_hil_testbed_and_hardware_ci.html', attrs: { target: '_blank' } },
           ],
         },
       ],

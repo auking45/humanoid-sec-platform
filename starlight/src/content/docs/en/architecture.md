@@ -261,3 +261,46 @@ To ensure hitless, crash-resilient updates and prevent downgrade attacks on flee
    - Any OTA package bearing an SVN lower than the hardware monotonic register is rejected prior to flash writing, blocking malicious downgrades to vulnerable signed kernels (`ATK-13`).
 3. **Dual-Signed OTA Bundle Packaging**:
    - Updates are encapsulated in a dual-signature container (RSA-3072 + ML-DSA-65), verified end-to-end within Secure World before partition staging.
+
+---
+
+## 11. Physical Hardware-in-the-Loop (HIL) Testbed Architecture
+
+To validate physical NVIDIA Jetson hardware (Orin/Thor) autonomously without human intervention, the platform establishes a **Hardware-in-the-Loop (HIL) Testbed Architecture**:
+
+```text
++-----------------------------------------------------------------------------------+
+|               Hardware-in-the-Loop (HIL) Testbed Architecture                     |
++-----------------------------------------------------------------------------------+
+| [CI/CD Automation Server (Self-Hosted Runner)]                                    |
+|   - Test Orchestrator: scripts/hil_test_runner.py                                 |
+|   - USB Relay Driver: tools/hil/usb_relay_ctrl.py (Power, Recovery, Reset lines)  |
+|   - Serial Log Analyzer: tools/hil/uart_checkpoint_checker.py                     |
++-----------------------------------------------------------------------------------+
+|        | (USB Control)           | (USB Data)               | (UART Serial 115200)|
+|        v                         v                          v                     |
+|  [USB 4-Ch Relay Module]   [USB-C Flashing Port]      [FTDI Serial Debug Cable]   |
+|   - Ch1: 19V DC Main Power    (odmfuse.sh / flash.sh)   (BootROM / TF-A / OP-TEE) |
+|   - Ch2: Force Recovery Pin                             (Kernel dmesg / sec-status|
+|   - Ch3: System Reset Pin                                                         |
+|        |                         |                          |                     |
++--------+-------------------------+--------------------------+---------------------+
+|        v                         v                          v                     |
+| [NVIDIA Jetson Physical Board (AGX Orin / Orin NX / Thor Platform)]               |
+|   - Tegra SoC (eFuse OTP, BootROM, ARM Cortex-A78AE / Neoverse-V3AE)              |
+|   - eMMC / NVMe Storage (EROFS + dm-verity Immutable Rootfs)                      |
+|   - Trusted Execution Environment (OP-TEE OS & Hardware fTPM 2.0)                 |
++-----------------------------------------------------------------------------------+
+```
+
+1. **Automated Force Recovery Sequencer**:
+   - Multi-channel USB relays actuate Power down -> Assert Recovery (pull to GND) -> Power up -> Release Recovery after 2 seconds, guaranteeing deterministic transition into `0955:7023 APX` recovery mode without manual touch.
+2. **Real-Time UART Checkpoint Assertion**:
+   - Serial UART lines (`ttyUSB0`, 115200 baud) stream boot logs and evaluate essential checkpoints:
+     - Checkpoint 1: BootROM PKC Signature Verification Passed
+     - Checkpoint 2: OP-TEE Early fTPM TA Initialized & RPMB bound
+     - Checkpoint 3: Linux 6.8 KSPP & fTPM PCR 10 measurement logging
+     - Checkpoint 4: dm-verity root filesystem mounted without corruption
+     - Checkpoint 5: OP-TEE PKCS#11 TLS 1.3 mTLS handshake verified
+3. **CI/CD Dual-Track Virtual & Physical Matrix**:
+   - Pull requests trigger cloud-hosted QEMU virtual validation, while dedicated self-hosted runners execute automated HIL flashing and assertion tests on connected physical Jetson compute units.

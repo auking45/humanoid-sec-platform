@@ -165,6 +165,12 @@ DOC_MAPPINGS_KO = [
         "title": "08. 보안 A/B 듀얼 슬롯 OTA와 eMMC RPMB 롤백 방지: 무중단 복원력",
         "description": "원격 펌웨어 업데이트 중 전원 차단 벽돌화 방어, A/B 슬롯 자동 롤백 및 eMMC RPMB 하드웨어 안티롤백",
     },
+    {
+        "src": os.path.join(DOCS_DIR, "guides", "09_hil_testbed_and_hardware_ci.md"),
+        "dest": "guides/09-hil-testbed-and-hardware-ci.md",
+        "title": "09. 물리 하드웨어 HIL 테스트베드와 지속적 보안 검증(CI/CD)",
+        "description": "QEMU 가상 검증의 한계 극복, USB 다채널 릴레이 기반 전원/복구 모드 완전 자동화, UART 5대 체크포인트",
+    },
 ]
 
 DOC_MAPPINGS_EN = [
@@ -313,6 +319,12 @@ DOC_MAPPINGS_EN = [
         "dest": os.path.join("en", "guides", "08-secure-ab-ota-and-anti-rollback.md"),
         "title": "08. Secure A/B Dual-Slot OTA & eMMC RPMB Anti-Rollback: Zero-Bricking Resilience",
         "description": "Zero-bricking during power interruptions, A/B automated fallback state machine, and eMMC RPMB hardware monotonic SVN",
+    },
+    {
+        "src": os.path.join(DOCS_EN_DIR, "guides", "09_hil_testbed_and_hardware_ci.md"),
+        "dest": os.path.join("en", "guides", "09-hil-testbed-and-hardware-ci.md"),
+        "title": "09. Physical Hardware HIL Testbed & Continuous Security Verification (CI/CD)",
+        "description": "Overcoming QEMU limits, multi-channel USB relay power automation, and UART real-time checkpoint assertions",
     },
 ]
 
