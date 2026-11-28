@@ -743,6 +743,67 @@ class TestRedBlueAttackScenarios(unittest.TestCase):
             "Tampered payload must be rejected by ML-DSA-65 verification!"
         )
 
+    def test_atk12_actuator_hijack_and_tee_killswitch_defense(self):
+        """
+        ATK-12: Compromised Kernel Actuator Override & TEE Emergency Cut-off.
+        Vulnerability: Rootkit kernel commands full-torque runaway on joint motors.
+        Defense: OP-TEE Secure World hardware-isolated relay cut-off, Watchdog FIQ timeout,
+                 and signed cloud E-Stop enforce physical Safe Torque-Off (STO).
+        """
+        from apps.safety_agent.safety_killswitch import SafetyKillSwitchTA, HumanoidSafetyDaemon
+        from apps.safety_agent.cloud_estop import CloudEStopDispatcher
+
+        authority_secret = b"FleetEmergencyAuthorityKey2026!!"
+        ta = SafetyKillSwitchTA(watchdog_timeout_ms=100, ca_secret=authority_secret)
+        daemon = HumanoidSafetyDaemon(ta)
+        dispatcher = CloudEStopDispatcher(authority_secret)
+
+        golden_pcr10 = "a" * 64
+
+        # --- Phase A: Normal Operation Heartbeat Verification ---
+        self.assertTrue(ta.is_motor_powered(), "Motors must initially be powered ON")
+        ok, msg = daemon.send_pulse(golden_pcr10)
+        self.assertTrue(ok, f"Heartbeat pulse should succeed: {msg}")
+
+        # --- Phase B: Attack 1 - Rootkit freezes heartbeat / Watchdog Trips Safe Torque-Off ---
+        # Adversary commands full-torque runaway while suppressing safety heartbeat
+        # Watchdog timeout expires (>100ms)
+        ta.last_heartbeat_time = time.time() - 0.25 # 250ms elapsed
+        ok, msg = daemon.send_pulse(golden_pcr10)
+        self.assertFalse(ok, "Watchdog timeout must reject heartbeat and trip relay")
+        self.assertFalse(ta.is_motor_powered(), "Physical relay must be de-energized (Safe Torque-Off)")
+
+        # Normal world rootkit attempts to command motors back ON through Linux sysfs / SMC
+        # Secure World MUST reject restoring motor power from Normal World!
+        ok, msg = daemon.send_pulse(golden_pcr10)
+        self.assertFalse(ok, "Compromised Normal World cannot restore tripped power relay")
+        self.assertFalse(ta.is_motor_powered())
+
+        # --- Phase C: Attack 2 - Rogue Unauthenticated E-Stop vs Valid Signed E-Stop ---
+        # Re-initialize clean platform
+        ta2 = SafetyKillSwitchTA(ca_secret=authority_secret)
+        self.assertTrue(ta2.is_motor_powered())
+
+        # 1. Attacker injects forged/unsigned E-Stop packet over network
+        forged_estop = {
+            "command": "EMERGENCY_STOP_ALL_JOINTS",
+            "nonce": "fake-nonce-1234",
+            "signature": "0000deadbeef0000"
+        }
+        ok, msg = ta2.execute_cloud_estop(forged_estop)
+        self.assertFalse(ok, "Forged E-Stop must be rejected")
+        self.assertTrue(ta2.is_motor_powered(), "Motor power must remain intact on invalid E-Stop")
+
+        # 2. Legitimate Fleet Dispatcher issues cryptographically signed E-Stop
+        valid_estop = dispatcher.create_estop_bundle("EMERGENCY_STOP_ALL_JOINTS")
+        ok, msg = ta2.execute_cloud_estop(valid_estop)
+        self.assertTrue(ok, "Legitimate signed E-Stop must succeed")
+        self.assertFalse(ta2.is_motor_powered(), "Actuator power must be immediately de-energized (<50ms)")
+
+        # 3. Attacker replays captured valid E-Stop (Replay Attack)
+        ok, msg = ta2.execute_cloud_estop(valid_estop)
+        self.assertFalse(ok, "Replay of consumed nonce must be rejected")
+
 
 if __name__ == "__main__":
     unittest.main()
