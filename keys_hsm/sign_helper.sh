@@ -57,6 +57,12 @@ Commands:
   verify   Verify signature with public key
            Options: --in <data-file> --sig <sig-file> --pubkey <pubkey.pem> --type <kmod|verity|ima>
 
+  pqc-sign Sign artifact with Dual-Signature (Classical RSA-3072 + PQC ML-DSA-65)
+           Options: --in <file> [--out <dual_sig.json>] [--type <kmod|verity>]
+
+  pqc-verify Verify Dual-Signature container (Requires both Classical and PQC valid)
+           Options: --in <file> --sig <dual_sig.json> [--pubkey <pubkey.pem>] [--pqc-pub <pqc_pub.bin>]
+
   status   Show HSM token status and key objects
 
 Examples:
@@ -314,6 +320,140 @@ verify_sig() {
     fi
 }
 
+sign_pqc_dual() {
+    local in_file=""
+    local out_file=""
+    local sig_type="kmod"
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --in) in_file="$2"; shift 2 ;;
+            --out) out_file="$2"; shift 2 ;;
+            --type) sig_type="$2"; shift 2 ;;
+            *) log_err "Unknown option: $1"; exit 1 ;;
+        esac
+    done
+
+    if [[ -z "${in_file}" || ! -f "${in_file}" ]]; then
+        log_err "Input file must exist: ${in_file}"
+        exit 1
+    fi
+    out_file="${out_file:-${in_file}.dual.sig}"
+
+    log_info "Creating Post-Quantum Dual-Signature (Classical RSA-3072 + PQC ML-DSA-65)..."
+    local classical_sig=""
+
+    if [[ "${sig_type}" == "verity" ]]; then
+        classical_sig="/tmp/classical_part.$$.sig"
+        local raw_hash
+        raw_hash=$(sha256sum "${in_file}" | awk '{print $1}')
+        sign_verity --hash "${raw_hash}" --out "${classical_sig}" >/dev/null 2>&1
+    else
+        sign_kmod --in "${in_file}" >/dev/null 2>&1
+        classical_sig="${in_file}.sig"
+    fi
+
+    # Delegate Dual Container creation to pqc_helper.py
+    python3 -c "
+import sys, os, base64, json
+from keys_hsm.pqc_helper import PostQuantumEngine, PQC_SECRETS_DIR
+
+engine = PostQuantumEngine()
+sk_path = os.path.join(PQC_SECRETS_DIR, 'ml_dsa_65_priv.key')
+if not os.path.isfile(sk_path):
+    _, sk = engine.generate_ml_dsa_keypair()
+    with open(sk_path, 'wb') as f:
+        f.write(sk)
+else:
+    with open(sk_path, 'rb') as f:
+        sk = f.read()
+
+with open('${in_file}', 'rb') as f:
+    msg = f.read()
+with open('${classical_sig}', 'rb') as f:
+    c_sig = f.read()
+
+container = engine.create_dual_signature(msg, c_sig, sk, {'type': '${sig_type}', 'target': '${in_file}'})
+with open('${out_file}', 'w') as f:
+    json.dump(container, f, indent=2)
+"
+    rm -f "${classical_sig}"
+    log_ok "Dual-Signature container generated: ${out_file}"
+}
+
+verify_pqc_dual() {
+    local in_file=""
+    local sig_file=""
+    local pubkey=""
+    local pqc_pub=""
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --in) in_file="$2"; shift 2 ;;
+            --sig) sig_file="$2"; shift 2 ;;
+            --pubkey) pubkey="$2"; shift 2 ;;
+            --pqc-pub) pqc_pub="$2"; shift 2 ;;
+            *) log_err "Unknown option: $1"; exit 1 ;;
+        esac
+    done
+
+    if [[ -z "${in_file}" || ! -f "${in_file}" || -z "${sig_file}" || ! -f "${sig_file}" ]]; then
+        log_err "Both --in and --sig files must exist."
+        exit 1
+    fi
+
+    pqc_pub="${pqc_pub:-${CERTS_DIR}/pqc/ml_dsa_65_pub.bin}"
+    local tmp_classical="/tmp/classical_extracted.$$.sig"
+
+    # 1. Extract classical signature and verify PQC ML-DSA-65 signature via pqc_helper.py
+    if ! python3 -c "
+import sys, os, json, base64
+from keys_hsm.pqc_helper import PostQuantumEngine
+
+with open('${sig_file}', 'r') as f:
+    container = json.load(f)
+with open('${in_file}', 'rb') as f:
+    msg = f.read()
+
+# Extract classical signature to temporary file
+c_sig = base64.b64decode(container['classical_signature_b64'])
+with open('${tmp_classical}', 'wb') as f:
+    f.write(c_sig)
+
+# Verify PQC ML-DSA-65
+pqc_sig = base64.b64decode(container['pqc_signature_b64'])
+if not os.path.isfile('${pqc_pub}'):
+    print('[ERR] PQC public key missing: ${pqc_pub}', file=sys.stderr)
+    sys.exit(1)
+
+with open('${pqc_pub}', 'rb') as f:
+    pqc_pk = f.read()
+
+engine = PostQuantumEngine()
+pqc_ok = engine.ml_dsa_verify(pqc_pk, msg, pqc_sig)
+if not pqc_ok:
+    print('[ERR] PQC ML-DSA-65 signature rejected', file=sys.stderr)
+    sys.exit(1)
+"; then
+        rm -f "${tmp_classical}"
+        log_err "Dual verification FAILED: PQC ML-DSA-65 signature rejected"
+        return 1
+    fi
+
+    # 2. Verify classical signature using standard verify_sig
+    local sig_type
+    sig_type="$(python3 -c "import json; print(json.load(open('${sig_file}')).get('metadata', {}).get('type', 'kmod'))")"
+    if ! verify_sig --in "${in_file}" --sig "${tmp_classical}" --type "${sig_type}" >/dev/null 2>&1; then
+        rm -f "${tmp_classical}"
+        log_err "Dual verification FAILED: Classical signature rejected"
+        return 1
+    fi
+    rm -f "${tmp_classical}"
+
+    log_ok "Dual-Signature Verification SUCCESSFUL: Both Classical (RSA-3072) and PQC (ML-DSA-65) verified valid!"
+    return 0
+}
+
 show_status() {
     log_info "SoftHSMv2 PKCS#11 Token Status"
     "${PKCS11_TOOL}" --module "${PKCS11_MODULE}" \
@@ -345,6 +485,12 @@ main() {
             ;;
         verify)
             verify_sig "$@"
+            ;;
+        pqc-sign)
+            sign_pqc_dual "$@"
+            ;;
+        pqc-verify)
+            verify_pqc_dual "$@"
             ;;
         status)
             show_status

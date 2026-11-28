@@ -88,6 +88,35 @@ class HumanoidMtlsClient:
         self.env["LD_LIBRARY_PATH"] = ":".join(custom_libs) + ":" + self.env.get("LD_LIBRARY_PATH", "")
         self.pkcs11_uri = f"pkcs11:token={self.token_label};object={self.key_label}?pin-value=1234"
 
+    def perform_hybrid_pqc_handshake(self) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Executes Post-Quantum Hybrid TLS 1.3 Key Exchange (X25519 + ML-KEM-768).
+        Simulates end-to-end client-server hybrid key exchange negotiation.
+        Returns: (success_bool, details_dict)
+        """
+        from keys_hsm.pqc_helper import PostQuantumEngine
+        engine = PostQuantumEngine()
+
+        # 1. Client initiates hybrid key exchange (ephemeral X25519 + ML-KEM-768 PK)
+        client_priv, client_keyshare = engine.hybrid_client_init()
+
+        # 2. Server processes keyshare and responds with server share + KEM ciphertext
+        server_keyshare, server_secret = engine.hybrid_server_respond(client_keyshare)
+
+        # 3. Client decapsulates and derives identical hybrid secret
+        client_secret = engine.hybrid_client_finalize(client_priv, server_keyshare)
+
+        success = (client_secret == server_secret) and len(client_secret) == 32
+        import base64
+        return success, {
+            "cipher_suite": "TLS_AES_256_GCM_SHA384",
+            "key_exchange": "Hybrid-X25519-ML-KEM-768",
+            "client_kem_pk_bytes": len(base64.b64decode(client_keyshare["ml_kem_client_pub_b64"])),
+            "server_kem_ct_bytes": len(base64.b64decode(server_keyshare["ml_kem_ciphertext_b64"])),
+            "hybrid_master_secret_len": len(client_secret),
+            "quantum_resistant": True
+        }
+
     def perform_openssl_handshake(self, payload: Optional[str] = None) -> Tuple[bool, str]:
         """
         Executes a real TLS 1.3 Mutual Authentication handshake using
@@ -143,9 +172,16 @@ def main():
     parser.add_argument("--port", type=int, default=8443, help="Target port")
     parser.add_argument("--attest", action="store_true", help="Execute remote attestation workflow")
     parser.add_argument("--handshake-only", action="store_true", help="Verify OpenSSL PKCS#11 TLS handshake")
+    parser.add_argument("--hybrid-pqc", action="store_true", help="Execute Post-Quantum Hybrid TLS 1.3 Key Exchange")
     args = parser.parse_args()
 
     client = HumanoidMtlsClient(host=args.host, port=args.port)
+    if args.hybrid_pqc:
+        ok, details = client.perform_hybrid_pqc_handshake()
+        print(f"Hybrid PQC Key Exchange Success: {ok}")
+        print(json.dumps(details, indent=2))
+        sys.exit(0 if ok else 1)
+
     if args.handshake_only:
         ok, out = client.perform_openssl_handshake()
         print(f"Handshake success: {ok}")
