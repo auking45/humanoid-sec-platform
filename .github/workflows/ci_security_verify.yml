@@ -79,12 +79,18 @@ jobs:
           fi
           echo "[+] Baseline fuses, rootfs, and firmware ready."
 
-      - name: Run Full Automated Security Verification Test Suite (Phases 2 - 7)
+      - name: Run Full Automated Security Verification Test Suite (Phases 2 - 12)
         run: |
           python3 -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Validate Master CLI & Live Attack Simulation Suite (ATK-01 ~ ATK-10)
+      - name: Validate Master CLI & Live Attack Simulation Suite (ATK-01 ~ ATK-13)
         run: |
           ./humanoid.sh status
           ./humanoid.sh flash-hardware status
           ./humanoid.sh attack
+
+      - name: Validate Hardware-in-the-Loop (HIL) Test Automation Pipeline
+        run: |
+          echo "[*] Executing HIL test automation orchestrator (simulation & relay sanity)..."
+          python3 scripts/hil_test_runner.py --board jetson-agx-orin-devkit
+          echo "[+] HIL automated testbed verification passed."

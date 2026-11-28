@@ -61,6 +61,7 @@ Commands:
   verify (test)    Run headless QEMU boot verification, full test suite & attack demo
   attack           Run Red/Blue Team attack simulation scenarios (ATK-01 ~ ATK-10)
   docs             Sync documentation & launch Astro Starlight portal (dev|build|preview)
+  hil              Execute Hardware-in-the-Loop (HIL) automated testbed & relay runner
   flash-hardware   Inspect hardware readiness, stage payloads, or fuse/flash physical Jetson
   status           Inspect current build artifacts, HSM token keys & platform readiness
   clean            Clean temporary runtime files (.cache/run, .cache/logs)
@@ -345,6 +346,10 @@ main() {
                 cmd_docs "${1:-dev}"
                 exit 0
                 ;;
+            hil)
+                shift
+                exec python3 "${SCRIPTS_DIR}/hil_test_runner.py" "$@"
+                ;;
             all|setup|build|sign-secureboot|run|run-qemu|verify|test|attack|status|clean)
                 subcommand="$1"
                 shift
@@ -417,6 +422,10 @@ main() {
         flash-hardware|flash)
             shift || true
             exec bash "${SCRIPTS_DIR}/flash_jetson_hardware.sh" "$@"
+            ;;
+        hil)
+            shift || true
+            exec python3 "${SCRIPTS_DIR}/hil_test_runner.py" "$@"
             ;;
         status)
             cmd_status
