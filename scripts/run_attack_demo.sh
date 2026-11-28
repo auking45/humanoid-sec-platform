@@ -187,8 +187,15 @@ main() {
         "Secure Watchdog FIQ timeout & signed cloud E-Stop de-energize relay (<50ms)" \
         "test_atk12_actuator_hijack_and_tee_killswitch_defense"
 
+    run_scenario \
+        "ATK-13" \
+        "Firmware Downgrade & Corrupted Slot Bootloop (A/B OTA & RPMB Rollback)" \
+        "Attacker injects vulnerable signed kernel v1.0; corrupts Slot B to brick system" \
+        "eMMC RPMB rejects downgrade SVN; 3-strike bootloader falls back to Slot A" \
+        "test_atk13_firmware_downgrade_and_ab_fallback_defense"
+
     echo -e "\n${C_BOLD}======================================================================${C_RESET}"
-    echo -e "${C_BOLD}  Red/Blue Team Comparative Summary Matrix (12 / 12 Attacks Blocked)${C_RESET}"
+    echo -e "${C_BOLD}  Red/Blue Team Comparative Summary Matrix (13 / 13 Attacks Blocked)${C_RESET}"
     echo -e "${C_BOLD}======================================================================${C_RESET}"
     printf "  %-8s | %-32s | %-13s | %-13s\n" "ID" "Security Layer" "Without Ctrl" "Hardened"
     echo "  ---------+----------------------------------+---------------+--------------"
@@ -204,6 +211,7 @@ main() {
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-10" "TLS 1.3 PFS & MITM Rejection" "COMPROMISED" "BLOCKED"
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-11" "PQC Hybrid KEM & ML-DSA Dual-Sig" "COMPROMISED" "BLOCKED"
     printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-12" "TEE Safety Kill-Switch & STO" "COMPROMISED" "BLOCKED"
+    printf "  %-8s | %-32s | ${C_RED}%-13s${C_RESET} | ${C_GREEN}%-13s${C_RESET}\n" "ATK-13" "A/B Fallback & RPMB Anti-Rollback" "COMPROMISED" "BLOCKED"
     echo -e "${C_BOLD}======================================================================${C_RESET}"
 }
 

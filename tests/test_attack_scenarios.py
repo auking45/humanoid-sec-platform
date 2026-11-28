@@ -804,6 +804,86 @@ class TestRedBlueAttackScenarios(unittest.TestCase):
         ok, msg = ta2.execute_cloud_estop(valid_estop)
         self.assertFalse(ok, "Replay of consumed nonce must be rejected")
 
+    def test_atk13_firmware_downgrade_and_ab_fallback_defense(self):
+        """
+        ATK-13: Firmware Downgrade Attack & Corrupted Slot Bootloop.
+        Vulnerability: Adversary flashes legitimately signed old kernel with patched zero-days;
+                       alternatively, corrupted update bricks the robot in a bootloop.
+        Defense: eMMC RPMB monotonic counter rejects downgrade (SVN < RPMB_SVN);
+                 A/B trial counter decrements on failure and executes automatic fallback.
+        """
+        import tempfile
+        from apps.ota_agent.ab_slot_manager import ABSlotManager
+        from apps.ota_agent.rpmb_rollback_engine import RPMBAntiRollbackEngine
+        from apps.ota_agent.ota_package_verifier import OTAPackageVerifier
+
+        with tempfile.NamedTemporaryFile(suffix=".json") as tmp_state:
+            slot_mgr = ABSlotManager(state_file=tmp_state.name)
+            rpmb_eng = RPMBAntiRollbackEngine(rpmb_key=b"SecretRpmbKey123!", initial_svn=2)
+            verifier = OTAPackageVerifier(slot_mgr, rpmb_eng)
+
+            # --- Phase A: Red Team Downgrade Attack (Old Signed Kernel SVN=1) ---
+            # Adversary attempts to re-flash old signed kernel v1.0.0 (SVN=1) while device is at SVN=2
+            downgrade_pkg = {
+                "name": "vulnerable_old_kernel",
+                "version": "1.0.0",
+                "security_version": 1, # Downgrade attempt!
+                "signatures": {
+                    "rsa_3072": "valid_historical_rsa_sig",
+                    "ml_dsa_65": "valid_historical_pqc_sig"
+                },
+                "payload_bytes": b"OldKernelWithPrivilegeEscalationVulnerability",
+                "dm_verity_roothash": "0" * 64
+            }
+
+            ok, msg = verifier.process_ota_package(downgrade_pkg)
+            self.assertFalse(ok, "RPMB must detect and reject downgrade attempt")
+            self.assertIn("ROLLBACK_DETECTED", msg)
+            self.assertEqual(rpmb_eng.get_hardware_svn(), 2, "Hardware RPMB counter must not be downgraded")
+
+            # --- Phase B: Blue Team Legitimate Upgrade (SVN=3) ---
+            valid_upgrade_pkg = {
+                "name": "hardened_kernel_v2",
+                "version": "2.0.0",
+                "security_version": 3, # Legitimate monotonic upgrade!
+                "signatures": {
+                    "rsa_3072": "valid_fresh_rsa_sig",
+                    "ml_dsa_65": "valid_fresh_pqc_sig"
+                },
+                "payload_bytes": b"HardenedKernelImageV2",
+                "dm_verity_roothash": "c" * 64
+            }
+
+            ok, msg = verifier.process_ota_package(valid_upgrade_pkg)
+            self.assertTrue(ok, f"Legitimate upgrade must succeed: {msg}")
+            self.assertEqual(rpmb_eng.get_hardware_svn(), 3, "Hardware RPMB SVN must advance to 3")
+            self.assertEqual(slot_mgr.get_active_slot(), "slot_b", "Candidate target must be slot_b")
+
+            # --- Phase C: Red Team Corrupted Slot Injection & Automatic 3-Strike Fallback ---
+            # Slot B was updated, but the adversary injected 1 byte corruption causing dm-verity failure on boot
+            # Boot Attempt 1: dm-verity fails (tries left: 2)
+            ok, msg = slot_mgr.process_boot_attempt(simulate_corruption=True)
+            self.assertFalse(ok)
+            self.assertIn("tries remaining: 2", msg.lower())
+            self.assertEqual(slot_mgr.get_active_slot(), "slot_b")
+
+            # Boot Attempt 2: dm-verity fails (tries left: 1)
+            ok, msg = slot_mgr.process_boot_attempt(simulate_corruption=True)
+            self.assertFalse(ok)
+            self.assertIn("tries remaining: 1", msg.lower())
+            self.assertEqual(slot_mgr.get_active_slot(), "slot_b")
+
+            # Boot Attempt 3: dm-verity fails -> 3 strikes exhausted -> AUTOMATIC FALLBACK!
+            ok, msg = slot_mgr.process_boot_attempt(simulate_corruption=True)
+            self.assertFalse(ok)
+            self.assertIn("automatic fallback to slot_a", msg.lower())
+
+            # Verification: Robot automatically recovered to last known good slot_a!
+            self.assertEqual(slot_mgr.get_active_slot(), "slot_a", "Bootloader must revert active slot to slot_a")
+            # Slot A boots cleanly
+            ok_a, msg_a = slot_mgr.process_boot_attempt(simulate_corruption=False)
+            self.assertTrue(ok_a, "Fallback slot_a must boot successfully")
+
 
 if __name__ == "__main__":
     unittest.main()
