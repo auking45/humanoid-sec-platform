@@ -60,6 +60,7 @@ Commands:
   run (run-qemu)   Boot interactive QEMU TrustZone + Secure Boot virtual machine
   verify (test)    Run headless QEMU boot verification, full test suite & attack demo
   attack           Run Red/Blue Team attack simulation scenarios (ATK-01 ~ ATK-10)
+  redteam          Run Red Team 8-layer misconfiguration & exploit lab
   docs             Sync documentation & launch Astro Starlight portal (dev|build|preview)
   hil              Execute Hardware-in-the-Loop (HIL) automated testbed & relay runner
   flash-hardware   Inspect hardware readiness, stage payloads, or fuse/flash physical Jetson
@@ -349,6 +350,10 @@ main() {
             hil)
                 shift
                 exec python3 "${SCRIPTS_DIR}/hil_test_runner.py" "$@"
+                ;;
+            redteam)
+                shift
+                exec bash "${SCRIPTS_DIR}/run_misconfig_lab.sh" "$@"
                 ;;
             all|setup|build|sign-secureboot|run|run-qemu|verify|test|attack|status|clean)
                 subcommand="$1"
