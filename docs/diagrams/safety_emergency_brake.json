@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Safety-Critical Emergency Brake & Fail-Safe Kill-Switch Sequence",
+    "subtitle": "OP-TEE S-EL0 Isolated Relay Cutoff, Watchdog Timeout & Signed Cloud E-Stop (Safe Torque-Off)",
+    "output": "docs/diagrams/safety_emergency_brake.html",
+    "viewBox": [1160, 720],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "cloud", "type": "cloud", "label": "Cloud Fleet Center", "sublabel": "Emergency Dispatcher" },
+    { "id": "linux", "type": "frontend", "label": "Normal World (Linux OS)", "sublabel": "Ring 0 Kernel (Compromised/Rootkit)" },
+    { "id": "tee", "type": "security", "label": "OP-TEE Secure World", "sublabel": "safety_killswitch_ta & Secure Watchdog" },
+    { "id": "actuator", "type": "backend", "label": "Motor Power Relay & BLDC", "sublabel": "Safe Torque-Off (STO) Hardware" }
+  ],
+  "segments": [
+    { "from": 140, "to": 280, "label": "1. Periodic Safety Heartbeat & Normal Operation" },
+    { "from": 290, "to": 440, "label": "2. Kernel Compromise & Secure Watchdog Safe Torque-Off" },
+    { "from": 450, "to": 590, "label": "3. Cloud Signed Emergency Stop (E-Stop) Override" }
+  ],
+  "messages": [
+    { "id": "msg-hb-ping", "from": "linux", "to": "tee", "y": 160, "label": "1. Heartbeat Ping [fTPM PCR 10 Proof, 100ms interval]", "variant": "emphasis" },
+    { "id": "msg-relay-keep", "from": "tee", "to": "actuator", "y": 200, "label": "2. Assert Motor Power Relay = ON (Active High)", "variant": "emphasis" },
+    { "id": "msg-hb-ack", "from": "tee", "to": "linux", "y": 240, "label": "3. Watchdog Timer Reset (200ms expiration window)", "variant": "return" },
+
+    { "id": "msg-hijack", "from": "linux", "to": "actuator", "y": 320, "label": "4. ROOTKIT HIJACK: Inject Full-Torque Motion Command", "variant": "security" },
+    { "id": "msg-trip-relay", "from": "tee", "to": "actuator", "y": 380, "label": "5. HARDWARE FIQ: Watchdog Expired (>200ms) -> Trip Relay = OFF", "variant": "security" },
+
+    { "id": "msg-cloud-estop", "from": "cloud", "to": "tee", "y": 480, "label": "6. Signed E-Stop Command [Ed25519/ECDSA Sig + Nonce]", "variant": "security" },
+    { "id": "msg-tee-estop", "from": "tee", "to": "actuator", "y": 520, "label": "7. Direct Physical Cutoff: Power Relay De-energized (<50ms)", "variant": "security" },
+    { "id": "msg-psci-freeze", "from": "tee", "to": "linux", "y": 560, "label": "8. PSCI CPU Freeze: Halt Compromised Linux Cores", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "cloud", "from": 470, "to": 580, "type": "cloud" },
+    { "participant": "linux", "from": 150, "to": 580, "type": "frontend" },
+    { "participant": "tee", "from": 155, "to": 580, "type": "security" },
+    { "participant": "actuator", "from": 195, "to": 580, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Hardware Relay Isolation",
+      "items": [
+        "Relay enable line is routed to isolated Secure GPIO only",
+        "Normal World Linux has no MMU mappings to the relay control registers",
+        "Compromised kernel cannot re-energize motor relay once tripped"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Safe Torque-Off (STO)",
+      "items": [
+        "Watchdog timeout (200ms) trips hardware Fast Interrupt (FIQ)",
+        "Instantly de-energizes inverter gate drivers to halt joint kinetic motion",
+        "PSCI call puts untrusted normal world cores into permanent quiescence"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Cryptographic E-Stop",
+      "items": [
+        "Fleet center issues signed emergency stop token with fresh nonce",
+        "OP-TEE verifies signature against pinned fleet root CA in S-EL0",
+        "Bypasses compromised Linux network stack directly to secure world"
+      ]
+    }
+  ]
+}
