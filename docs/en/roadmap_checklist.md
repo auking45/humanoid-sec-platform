@@ -17,6 +17,7 @@
 | **Phase 6** | Secure World mTLS & Remote Attestation | OP-TEE PKCS#11/fTPM mTLS client, Remote Attestation agent | 🟢 Completed |
 | **Phase 7** | E2E Verification Guide & Attack Scenarios | E2E verification manual, Red/Blue Team 10 attack suite (ATK-01~10) | 🟢 Completed |
 | **Phase 8** | Feature Specifications & Tech Guides / Seminar Decks | 6 feature specs, 5 tech guides, Archify diagrams, Reveal.js decks | 🟢 Completed |
+| **Phase 9** | Post-Quantum Cryptography & Hybrid Security | NIST FIPS 203/204, Hybrid TLS 1.3 mTLS, Dual-Sign Pipeline, ATK-11 Attack | 🔄 In Progress |
 
 ---
 
@@ -204,6 +205,32 @@
 - [x] **8.5. Astro Starlight Portal Synchronization & CI/CD Integration**
   - [x] Complete build verification across all 45 bilingual pages, Pagefind search index (8,121 words), and sitemap
   - [x] Full integration into GitHub Actions CI (`ci_security_verify.yml`) executing all 63 tests and 10 attack vectors
+
+---
+
+### Phase 9: Post-Quantum Cryptography (PQC) & Hybrid Security
+- [ ] **9.1. PQC Architecture & Threat Model Specification (Design-First)**
+  - [x] `docs/en/requirements.md`: Define `SRD-PQC-001` through `003` requirements
+  - [x] `docs/en/threat_model.md`: Model Shor/Grover algorithms and HNDL (Harvest Now, Decrypt Later) wiretapping
+  - [x] `docs/en/architecture.md`: Establish Hybrid TLS 1.3 KEM and Dual-Sign storage integrity architecture
+- [ ] **9.2. Archify Visual Diagram Suite (`docs/diagrams/`)**
+  - [ ] `quantum_threat_hndl`: HNDL wiretapping and Q-Day quantum decryption threat model
+  - [ ] `pqc_hybrid_mtls`: X25519 + ML-KEM-768 hybrid key encapsulation handshake
+  - [ ] `pqc_dual_signature`: RSA-3072 + ML-DSA-65 dual-signing and verification pipeline
+- [ ] **9.3. PQC Hybrid Cryptography Engine & CLI Implementation (`keys_hsm/`, `apps/`)**
+  - [ ] `keys_hsm/pqc_helper.py`: NIST FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65) engine
+  - [ ] `keys_hsm/sign_helper.sh`: PQC dual signing and verification (`pqc-sign`, `pqc-verify`) subcommands
+  - [ ] `apps/mtls_client/`: Integrate Hybrid Post-Quantum TLS 1.3 mTLS key exchange protocol
+- [ ] **9.4. Red/Blue Team ATK-11 Attack Scenario & Automated Verification**
+  - [ ] `tests/test_attack_scenarios.py`: Implement `test_atk11_quantum_cryptanalysis_and_hndl_defense`
+  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: Integrate ATK-11 (11/11 Attacks Blocked) and verify live
+- [ ] **9.5. PQC Beginner Technology Guide & Reveal.js Presentation Deck**
+  - [ ] `docs/guides/06_post_quantum_cryptography_pqc.md` & `docs/en/guides/06_post_quantum_cryptography_pqc.md`
+  - [ ] `presentations/guide_06_post_quantum_cryptography_pqc.html`: Dedicated PQC seminar slide deck
+  - [ ] `presentations/index.html`: Update presentation portal index (13 slide decks)
+- [ ] **9.6. Astro Starlight Portal Synchronization & CI/CD Verification**
+  - [ ] Update `scripts/sync_docs_to_starlight.py` and sidebar integration
+  - [ ] Verify 100% pass across all 64 unit/integration tests and attack scenarios
 
 ---
 

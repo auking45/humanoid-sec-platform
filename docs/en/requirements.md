@@ -19,6 +19,7 @@
 - `SRD-MEAS-xxx`: Runtime measurement (IMA) and Remote Attestation requirements
 - `SRD-HSM-xxx`: Key hierarchy, HSM (SoftHSMv2), and Zero-Plaintext requirements
 - `SRD-COMM-xxx`: Secure World client mTLS communication requirements
+- `SRD-PQC-xxx`: Post-Quantum Cryptography (PQC) & hybrid key exchange / dual signing requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -97,7 +98,17 @@
 
 ---
 
-### 2.8. Build & Verification Environment (`SRD-ENV`)
+### 2.9. Post-Quantum Cryptography & Hybrid Security (`SRD-PQC`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :---: |
+| **SRD-PQC-001** | Hybrid Quantum-Safe TLS 1.3 Key Exchange | **MUST** | Robot-Cloud mTLS implements hybrid key encapsulation combining classical ECDH (X25519) and lattice-based KEM (ML-KEM-768 / Kyber768) to neutralize HNDL attacks. | Eavesdropped sessions cannot be decrypted even if classical ECDH private key is compromised. | `tests/test_attack_scenarios.py` (`ATK-11`), `tests/test_secure_mtls.py` |
+| **SRD-PQC-002** | Dual-Verification Firmware & Storage Signing | **MUST** | dm-verity Roothash and kernel modules require dual cryptographic authorization: classical RSA-3072 + post-quantum ML-DSA-65 (Dilithium3). | Any corruption or omission of either classical or PQC signature causes immediate mount/insmod denial. | `tests/test_attack_scenarios.py`, `keys_hsm/sign_helper.sh` |
+| **SRD-PQC-003** | Post-Quantum Runtime Attestation | **SHOULD** | Encapsulate fTPM PCR 10 logs and quote structures with post-quantum signature schemes for binding to cloud verifier. | Verifier validates PQC-signed attestation bundle successfully. | `tests/test_secure_mtls.py` |
+
+---
+
+### 2.10. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |

@@ -72,3 +72,24 @@ Technical countermeasure alignment with identified STRIDE threats and automated 
 2. **Transitioning to Enterprise Hardware HSM**:
    - SoftHSMv2 is utilized in development and CI environments. Production deployment requires switching `PKCS11_MODULE_PATH` to FIPS 140-2/3 Level 3 certified hardware HSMs.
 
+---
+
+## 6. Quantum Threat Modeling & Harvest-Now-Decrypt-Later (HNDL)
+
+### 6.1. Cryptographic Threat Landscape from Quantum Computing
+The advent of cryptanalytically relevant quantum computers (CRQC) invalidates classical public key infrastructure via Shor's and Grover's algorithms:
+
+1. **Total Breakdown of Classical Asymmetric Cryptography (Shor's Algorithm)**:
+   - Discrete logarithm and integer factorization problems underlying RSA (RSA-3072) and elliptic curves (ECDSA P-256, ECDH X25519) are solved in polynomial time.
+   - Direct impact: Complete forgery of firmware / kernel module signatures and eavesdropping of TLS 1.3 session keys.
+2. **HNDL (Harvest Now, Decrypt Later) Wiretap Attacks**:
+   - Adversaries record encrypted wireless telemetry (LiDAR feeds, spatial maps, joint motor actuation vectors) today to decrypt them retroactively once quantum computers become accessible.
+   - Compromises high-assurance robotics deployments whose operational confidentiality exceeds a 10–20 year horizon.
+3. **Halving of Symmetric Margins (Grover's Algorithm)**:
+   - AES-128 effective security margin drops to 64 bits (susceptible to quantum brute-force). SHA-256 collision resistance drops to 128 bits.
+   - Mitigation: Mandatory upgrade to AES-256 and SHA-384+ primitives.
+
+### 6.2. Hybrid Post-Quantum Defense Matrix
+- **Hybrid KEM (X25519 + ML-KEM-768)**: Binds classical ECDH with NIST FIPS 203 lattice-based KEM; eavesdropped traffic remains secure as long as either algorithm holds.
+- **Dual-Verification Signatures (RSA-3072 + ML-DSA-65)**: Enforces dual cryptographic sign-offs on immutable storage (`dm-verity`) and kernel modules, evaluated in `ATK-11`.
+

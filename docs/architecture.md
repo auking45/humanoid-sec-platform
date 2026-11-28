@@ -156,3 +156,36 @@ NVIDIA Jetson Linux R39.2.1 (JetPack 7.2.1, Tegra234 Orin / Tegra264 Thor) 공�
 | **네트워크** | User-net (`hostfwd=tcp::2222-:22,tcp::8443-:8443`) | SSH 디버깅 및 Cloud mTLS 통신 검증 포워딩 |
 | **Serial 콘솔** | PL011 UART0 (Normal), UART1 (Secure World OP-TEE Console) | 로그 분리 출력 및 자동화 테스트 캡처 |
 
+---
+
+## 8. 포스트 퀀텀 하이브리드 암호 아키텍처 (Post-Quantum Cryptography Architecture)
+
+본 플랫폼은 양자 컴퓨터(Q-Day)에 대응하여 NIST 공식 표준(FIPS 203 ML-KEM, FIPS 204 ML-DSA) 기반의 **하이브리드 암호 아키텍처**를 구축함:
+
+```text
++-----------------------------------------------------------------------------------+
+|                  Humanoid Post-Quantum Cryptography Architecture                  |
++-----------------------------------------------------------------------------------+
+|  [Layer 1: Communication Security (Hybrid mTLS)]                                  |
+|    - Protocol: TLS 1.3 with Hybrid Key Encapsulation (X25519 + ML-KEM-768)        |
+|    - Defense : Harvest Now, Decrypt Later (HNDL) 무선 패킷 양자 도청 방어         |
+|    - Shared Secret = HKDF-Extract-and-Expand(ECDH_Secret || KEM_Secret)           |
++-----------------------------------------------------------------------------------+
+|  [Layer 2: Storage & Firmware Integrity (Dual-Verification)]                      |
+|    - Primary Signer  : RSA-3072 / SHA-256 (SoftHSMv2 PKCS#11 In-Token)            |
+|    - PQC Signer      : ML-DSA-65 (Dilithium3 Lattice-based Digital Signature)     |
+|    - Verification    : Dual-Sign Policy (Classical + PQC 서명 동시 만족 강제)     |
++-----------------------------------------------------------------------------------+
+|  [Layer 3: Runtime Attestation (PQC Bound Evidence)]                             |
+|    - Root of Trust   : fTPM PCR 10 (Kernel/App Measurement Chaining)              |
+|    - Quote Packaging : TPM Quote + PQC Enclave Signature -> Cloud Verifier        |
++-----------------------------------------------------------------------------------+
+```
+
+1. **Hybrid Key Exchange Flow**:
+   - 클라이언트(로봇)와 관제 서버 간 핸드셰이크 시 고전 X25519 공개키와 ML-KEM-768 캡슐화 공개키를 동시 교환.
+   - 세션키는 양쪽 비밀값의 암호학적 해시 결합으로 유도되므로 양자 컴퓨터가 X25519를 해독하더라도 ML-KEM이 세션 비밀성을 보장함.
+2. **Dual-Sign Storage & Kernel Pipeline**:
+   - `dm-verity` Root Hash 및 커널 모듈(`.ko`)에 대해 고전 RSA-3072 서명과 격자 기반 ML-DSA-65 서명을 듀얼 생성.
+   - 단일 서명 알고리즘 침해 발생 시에도 플랫폼 무결성 유지 보장.
+

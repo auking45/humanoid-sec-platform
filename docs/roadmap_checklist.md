@@ -17,6 +17,7 @@
 | **Phase 6** | Secure World mTLS & Attestation | OP-TEE PKCS#11/fTPM 기반 mTLS 클라이언트, Remote Attestation | 🟢 완료 |
 | **Phase 7** | E2E 검증 가이드 & 공격 시나리오 검증 | E2E 보안 검증 매뉴얼, Red/Blue Team 10대 공격 시나리오(ATK-01~10) | 🟢 완료 |
 | **Phase 8** | 엔지니어링 상세 규격서 & 입문자 기술 가이드 / 세미나 덱 | 6대 보안 피처 규격서, 5대 기술 입문 가이드, Archify 다이어그램, Reveal.js 덱 | 🟢 완료 |
+| **Phase 9** | 포스트 퀀텀 암호(PQC) & 하이브리드 양자 보안 체계 | NIST FIPS 203/204, Hybrid TLS 1.3 mTLS, Dual-Sign 파이프라인, ATK-11 시나리오 | 🔄 진행 중 |
 
 ---
 
@@ -204,6 +205,32 @@
 - [x] **8.5. Astro Starlight 기술 문서 포털 통합 및 CI/CD 자동화**
   - [x] 45개 전체 국/영문 페이지, Pagefind 검색 색인(8,121 단어), 사이트맵 빌드 100% 정상 완료 검증
   - [x] GitHub Actions CI(`ci_security_verify.yml`)에 63개 테스트 및 10대 실시간 공격 시나리오 자동 실행 통합 완료
+
+---
+
+### Phase 9: 포스트 퀀텀 암호(PQC) & 하이브리드 양자 보안 체계
+- [ ] **9.1. PQC 아키텍처 및 위협 모델 설계 (Design-First)**
+  - [x] `docs/requirements.md`: `SRD-PQC-001`~`003` 양자 내성 요구사항 정의
+  - [x] `docs/threat_model.md`: Shor/Grover 알고리즘 및 HNDL(Harvest Now, Decrypt Later) 위협 모델링
+  - [x] `docs/architecture.md`: Hybrid TLS 1.3 KEM 및 Dual-Sign 스토리지 무결성 아키텍처 수립
+- [ ] **9.2. Archify 기반 PQC 시각화 다이어그램 세트 구축 (`docs/diagrams/`)**
+  - [ ] `quantum_threat_hndl`: HNDL 패킷 도청 및 Q-Day 양자 복호화 위협 모델 도식화
+  - [ ] `pqc_hybrid_mtls`: X25519 + ML-KEM-768(Kyber768) 하이브리드 키 캡슐화 핸드셰이크
+  - [ ] `pqc_dual_signature`: RSA-3072 + ML-DSA-65(Dilithium3) 듀얼 서명 및 상호 검증 파이프라인
+- [ ] **9.3. PQC 하이브리드 암호 엔진 및 CLI 구현 (`keys_hsm/`, `apps/`)**
+  - [ ] `keys_hsm/pqc_helper.py`: NIST FIPS 203 (ML-KEM-768) 및 FIPS 204 (ML-DSA-65) 엔진 구현
+  - [ ] `keys_hsm/sign_helper.sh`: PQC 듀얼 서명 및 하이브리드 검증(`pqc-sign`, `pqc-verify`) 명령 통합
+  - [ ] `apps/mtls_client/`: Hybrid Post-Quantum TLS 1.3 mTLS 키 교환 프로토콜 통합
+- [ ] **9.4. Red/Blue Team 신규 공격 시나리오 ATK-11 및 자동화 테스트 구축**
+  - [ ] `tests/test_attack_scenarios.py`: `test_atk11_quantum_cryptanalysis_and_hndl_defense` 구현
+  - [ ] `scripts/run_attack_demo.sh` & `humanoid.sh`: ATK-11 (11/11 Attacks Blocked) 반영 및 실검증
+- [ ] **9.5. PQC 기술 입문 가이드 및 Reveal.js 세미나 발표 덱 제작**
+  - [ ] `docs/guides/06_post_quantum_cryptography_pqc.md` & `docs/en/guides/06_post_quantum_cryptography_pqc.md`
+  - [ ] `presentations/guide_06_post_quantum_cryptography_pqc.html`: PQC 전용 세미나 슬라이드 덱
+  - [ ] `presentations/index.html`: 프레젠테이션 포털 인덱스 갱신 (13개 발표 덱)
+- [ ] **9.6. Astro Starlight 기술 문서 포털 동기화 및 CI/CD 검증**
+  - [ ] `scripts/sync_docs_to_starlight.py` 갱신 및 사이드바 통합
+  - [ ] 전체 단위/통합 테스트 슈트(64개 테스트) 및 공격 시나리오 100% 통과 검증
 
 ---
 
