@@ -22,6 +22,7 @@
 - `SRD-PQC-xxx`: Post-Quantum Cryptography (PQC) & hybrid key exchange / dual signing requirements
 - `SRD-SAFE-xxx`: Functional safety & Secure World fail-safe emergency brake (Kill-Switch) requirements
 - `SRD-OTA-xxx`: Secure A/B dual-slot OTA & eMMC RPMB anti-rollback requirements
+- `SRD-HIL-xxx`: Physical Hardware HIL (Hardware-in-the-Loop) Automated Testing & Relay Control requirements
 - `SRD-ENV-xxx`: DevContainer and CI/CD reproducible environment requirements
 
 ---
@@ -130,7 +131,17 @@
 
 ---
 
-### 2.12. Build & Verification Environment (`SRD-ENV`)
+### 2.12. Physical Hardware HIL Automated Testing & Relay Control (`SRD-HIL`)
+
+| ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
+| :---: | :--- | :---: | :--- | :--- | :--- :|
+| **SRD-HIL-001** | USB Relay Automated Power & Force Recovery Sequencing | **MUST** | CI Self-hosted Runner controls multi-channel USB relays (Power, Recovery, Reset) to fully automate power cycling, Force Recovery entry, and rebooting without manual intervention. | HIL runner command automatically drives board into APX recovery mode (0955:7023/7223) and performs clean cold power transitions. | `tests/test_hil_automation.py` |
+| **SRD-HIL-002** | UART Serial Console Streaming & Boot Checkpoint Assertion | **MUST** | Real-time stream capture over FTDI/CH340 serial UART (115200 bps) with regex assertions across BootROM, TF-A, OP-TEE, and kernel dmesg security stages. | CI fails immediately if required checkpoints (`Secure Boot: Enabled`, `fTPM 2.0 probed`, `dm-verity verified`) are absent within timeout. | `tests/test_hil_automation.py` |
+| **SRD-HIL-003** | CI/CD QEMU Virtual & HIL Physical Test Matrix Partitioning | **MUST** | Matrix partitioning between QEMU virtual verification (`qemu-virtual`) and hardware testbed (`hil-physical-orin`) in GitHub Actions, ensuring deterministic pipeline pass regardless of board availability. | Self-hosted runner tag-based hardware detection with automated virtual simulation fallback. | `.github/workflows/ci_security_verify.yml` |
+
+---
+
+### 2.13. Build & Verification Environment (`SRD-ENV`)
 
 | ID | Title | Priority | Specification | Acceptance Criteria | Test Target |
 | :---: | :--- | :---: | :--- | :--- | :---: |
