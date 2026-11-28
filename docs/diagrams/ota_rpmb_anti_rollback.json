@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "eMMC RPMB Monotonic Anti-Rollback & Secure Storage Pipeline",
+    "subtitle": "Security Version Number (SVN) Hardware Monotonic Counter & Downgrade Attack Defense",
+    "output": "docs/diagrams/ota_rpmb_anti_rollback.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "ota_payload", "type": "frontend", "label": "Incoming OTA Package", "sublabel": "Kernel + Rootfs + SVN Header", "pos": [80, 100], "size": [200, 60], "tag": "Candidate Update" },
+    { "id": "dual_sig_check", "type": "security", "label": "Dual Signature Check", "sublabel": "RSA-3072 + ML-DSA-65 Validated", "pos": [340, 100], "size": [210, 60], "tag": "Authenticity Gate" },
+
+    { "id": "tee_rollback_eng", "type": "security", "label": "OP-TEE Anti-Rollback Engine", "sublabel": "S-EL0 SVN Verification Enclave", "pos": [740, 100], "size": [220, 60], "tag": "TrustZone Enclave" },
+    { "id": "rpmb_storage", "type": "security", "label": "eMMC RPMB Secure Storage", "sublabel": "HMAC-SHA256 Authenticated Monotonic SVN", "pos": [1080, 100], "size": [200, 60], "tag": "Hardware Protected" },
+
+    { "id": "downgrade_reject", "type": "backend", "label": "ROLLBACK DETECTED: Rejected", "sublabel": "SVN_candidate < SVN_rpmb -> Abort Write", "pos": [720, 240], "size": [240, 60], "tag": "DOWNGRADE BLOCKED" },
+    { "id": "flash_proceed", "type": "backend", "label": "Version Validated: Staging OK", "sublabel": "Flash to Inactive Slot & Increment SVN", "pos": [720, 360], "size": [240, 60], "tag": "UPDATE PROCEEDED" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Normal World Ingestion (Untrusted Network Boundary)", "wraps": ["ota_payload", "dual_sig_check"] },
+    { "kind": "region", "label": "Secure World & Hardware Memory Block Boundary", "wraps": ["tee_rollback_eng", "rpmb_storage"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "ota_payload", "to": "dual_sig_check", "label": "Submit OTA bundle for verification", "variant": "emphasis" },
+    { "id": "c2", "from": "dual_sig_check", "to": "tee_rollback_eng", "label": "Check SVN against hardware counter", "variant": "security" },
+    { "id": "c3", "from": "tee_rollback_eng", "to": "rpmb_storage", "label": "Read current hardware SVN counter", "variant": "security" },
+    { "id": "c4", "from": "tee_rollback_eng", "to": "downgrade_reject", "label": "Candidate SVN < Current SVN (Attack Detected!)", "variant": "security" },
+    { "id": "c5", "from": "tee_rollback_eng", "to": "flash_proceed", "label": "Candidate SVN >= Current SVN (Permitted)", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Downgrade Attack Defense",
+      "items": [
+        "Adversaries attempt to re-flash old, officially signed kernels with known zero-days",
+        "Classical signature verification passes because the old image was legitimately signed",
+        "RPMB monotonic counter rejects any version lower than the current device state"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Hardware eMMC RPMB Guarantee",
+      "items": [
+        "Replay-Protected Memory Block enforces HMAC-SHA256 write keys provisioned at factory",
+        "Cannot be rolled back even by physical removal or re-flashing of standard eMMC sectors",
+        "Monotonic counter is incremented irreversibly only after successful trial boot"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Verification Pipeline (ATK-13)",
+      "items": [
+        "Full simulation of downgrade injection attacks vs hardened monotonic verification",
+        "Verifies immediate rejection of vulnerable firmware images before partition write",
+        "Automated regression coverage integrated into CI and `./humanoid.sh attack`"
+      ]
+    }
+  ]
+}

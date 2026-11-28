@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Secure A/B Partition OTA & Automatic Boot Fallback Sequence",
+    "subtitle": "Hitless Inactive Slot Staging, 3-Strike Trial Boot & dm-verity Crash Recovery",
+    "output": "docs/diagrams/ota_ab_slot_fallback.html",
+    "viewBox": [1160, 720],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "cloud", "type": "cloud", "label": "Cloud Fleet Center", "sublabel": "Dual-Signed OTA Dispatcher" },
+    { "id": "slot_a", "type": "frontend", "label": "Slot A (Active System)", "sublabel": "Currently Running OS (v1.0)" },
+    { "id": "slot_b", "type": "frontend", "label": "Slot B (Target Partition)", "sublabel": "Inactive Partition (Staging v1.1)" },
+    { "id": "bootloader", "type": "security", "label": "TF-A & Boot Slot Arbiter", "sublabel": "eMMC RPMB Trial Counter Manager" }
+  ],
+  "segments": [
+    { "from": 140, "to": 280, "label": "1. Background Inactive Slot Flashing (Hitless)" },
+    { "from": 290, "to": 430, "label": "2. Trial Boot & dm-verity Bootloop Detection" },
+    { "from": 440, "to": 590, "label": "3. 3-Strike Expiry & Automatic Fallback to Slot A" }
+  ],
+  "messages": [
+    { "id": "msg-push-ota", "from": "cloud", "to": "slot_a", "y": 160, "label": "1. Push Dual-Signed OTA Bundle [v1.1, RSA+PQC Sig]", "variant": "emphasis" },
+    { "id": "msg-flash-b", "from": "slot_a", "to": "slot_b", "y": 200, "label": "2. Flash new kernel & EROFS dm-verity image to Slot B", "variant": "emphasis" },
+    { "id": "msg-set-trial", "from": "slot_a", "to": "bootloader", "y": 240, "label": "3. Set Boot Target = Slot B (Trial Counter = 3)", "variant": "return" },
+
+    { "id": "msg-reboot-b", "from": "bootloader", "to": "slot_b", "y": 320, "label": "4. Reboot into Slot B (Attempt 1: Decrement Counter -> 2)", "variant": "emphasis" },
+    { "id": "msg-verity-fail", "from": "slot_b", "to": "bootloader", "y": 360, "label": "5. BOOT CRASH: dm-verity corruption detected on Slot B", "variant": "security" },
+    { "id": "msg-retry-b", "from": "bootloader", "to": "slot_b", "y": 400, "label": "6. Reboot Attempt 2 & 3 Fail (Counter reaches 0)", "variant": "security" },
+
+    { "id": "msg-fallback", "from": "bootloader", "to": "slot_a", "y": 480, "label": "7. AUTO-FALLBACK: Revert Active Slot to Slot A (<30s)", "variant": "security" },
+    { "id": "msg-boot-a", "from": "bootloader", "to": "slot_a", "y": 520, "label": "8. Boot Slot A successfully & re-establish control", "variant": "emphasis" },
+    { "id": "msg-report-cloud", "from": "slot_a", "to": "cloud", "y": 560, "label": "9. Telemetry Report: OTA Failed, System Preserved via Fallback", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "cloud", "from": 150, "to": 580, "type": "cloud" },
+    { "participant": "slot_a", "from": 155, "to": 580, "type": "frontend" },
+    { "participant": "slot_b", "from": 195, "to": 430, "type": "frontend" },
+    { "participant": "bootloader", "from": 235, "to": 580, "type": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Zero Downtime Flashing",
+      "items": [
+        "Robot continues operation while new image downloads and flashes to Slot B",
+        "No interruption of actuator joint control during the write phase",
+        "Only a brief 15-second reboot required to test the new slot"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "3-Strike Trial Guard",
+      "items": [
+        "Bootloader tracks tries_remaining counter in non-volatile storage",
+        "Counter decrements upon each attempt before control passes to OS",
+        "Slot must explicitly execute mark_successful to lock in the new version"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Bricking Protection",
+      "items": [
+        "dm-verity hash errors or kernel panics automatically trigger fallback",
+        "Guarantees that a bad wireless update never renders the robot non-functional",
+        "Physical maintenance or disassembly is never required for recovery"
+      ]
+    }
+  ]
+}
