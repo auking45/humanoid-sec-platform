@@ -377,7 +377,12 @@ def copy_presentation_assets():
             if f.endswith(".html"):
                 src_path = os.path.join(PRESENTATIONS_DIR, f)
                 dest_path = os.path.join(STARLIGHT_PRESENTATIONS, f)
-                shutil.copy2(src_path, dest_path)
+                with open(src_path, "r", encoding="utf-8") as sf:
+                    html = sf.read()
+                # Rewrite repo-relative ../docs/diagrams/ to Starlight public ../diagrams/
+                html = html.replace("../docs/diagrams/", "../diagrams/")
+                with open(dest_path, "w", encoding="utf-8") as df:
+                    df.write(html)
         print(f"[+] Synced {len(os.listdir(STARLIGHT_PRESENTATIONS))} presentation files to public/presentations/")
 
 def prepare_markdown(content: str, item: dict) -> str:
