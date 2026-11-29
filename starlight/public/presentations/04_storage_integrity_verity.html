@@ -96,6 +96,134 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .pill-cyan { background: rgba(0, 240, 255, 0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+  
+    /* Full-width Diagram Frame & Interactive Zoom Lightbox */
+    .diagram-stage {
+      position: relative;
+      width: 100%;
+      height: 545px;
+      background: rgba(9, 13, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 0.75rem;
+      padding: 6px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .diagram-stage img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain;
+      margin: 0 !important;
+      cursor: zoom-in;
+      border-radius: 0.4rem;
+      transition: transform 0.2s ease;
+    }
+    .diagram-stage img:hover {
+      transform: scale(1.01);
+    }
+    .diagram-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+      color: #94a3b8;
+    }
+    .diagram-btn-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .diagram-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none !important;
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8 !important;
+      transition: background 0.15s ease;
+    }
+    .diagram-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+    .diagram-btn.interactive {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399 !important;
+    }
+    .diagram-btn.interactive:hover {
+      background: rgba(52, 211, 153, 0.28);
+    }
+    #diagram-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 7, 18, 0.96);
+      backdrop-filter: blur(8px);
+      flex-direction: column;
+    }
+    #diagram-lightbox.open {
+      display: flex;
+    }
+    .lb-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1.25rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      color: #f8fafc;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 0.95rem;
+    }
+    .lb-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lb-controls button, .lb-controls a {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .lb-controls button:hover, .lb-controls a:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .lb-viewport {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .lb-viewport img {
+      transform-origin: top center;
+      transition: width 0.15s ease;
+      border-radius: 0.5rem;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
+    }
+
   </style>
 </head>
 <body>
@@ -143,10 +271,11 @@
       <!-- Slide 3: Storage Integrity Diagram -->
       <section>
         <h2>스토리지 무결성 파이프라인 아키텍처 (Archify)</h2>
-        <div class="card" style="text-align: center;">
-          <img src="../diagrams/storage_integrity_pipeline.svg" alt="Storage Integrity Pipeline" style="max-height: 440px; margin: 0 auto; display: block; border-radius: 0.5rem;">
+        <div class="diagram-stage">
+          <img src="../diagrams/storage_integrity_pipeline.svg" alt="Storage Integrity Pipeline" onclick="openDiagramLightbox('../diagrams/storage_integrity_pipeline.svg', '../diagrams/storage_integrity_pipeline.html', 'Storage Integrity Pipeline')" title="클릭하여 전체화면 확대 보기">
         </div>
-        <p style="font-size: 1.15rem; color: #94a3b8;">EROFS 이미지 생성 &rarr; SHA-256 Merkle 해시 트리 구축 &rarr; HSM Root Hash 서명 &rarr; dm-verity 마운트</p>
+        <div class="diagram-actions">
+          <span>EROFS 이미지 생성 &rarr; SHA-256 Merkle 해시 트리 구축 &rarr; HSM Root Hash 서명 &rarr; dm-verity 마운트</p>
       </section>
 
       <!-- Slide 4: EROFS Benefits -->
@@ -191,7 +320,12 @@
       <!-- Slide 6: OverlayFS Runtime Integration -->
       <section>
         <h2>OverlayFS 런타임 결합 (쓰기 허용과 불변성 공존)</h2>
-        <p>로봇 운영체제가 로그 기록, 네트워크 설정, 임시 파일을 다루는 방법:</p>
+        <p>로봇 운영체제가 로그 기록, 네트워크 설정, 임시 파일을 다루는 방법:</span>
+          <div class="diagram-btn-group">
+            <button type="button" class="diagram-btn" onclick="openDiagramLightbox('../diagrams/storage_integrity_pipeline.svg', '../diagrams/storage_integrity_pipeline.html', 'Storage Integrity Pipeline')">🔍 전체화면 확대</button>
+            <a href="../diagrams/storage_integrity_pipeline.html" target="_blank" rel="noopener" class="diagram-btn interactive">✨ 인터랙티브 뷰어</a>
+          </div>
+        </div>
         <div class="card">
           <ul style="font-family: 'JetBrains Mono', monospace; font-size: 1.15rem;">
             <li>lowerdir: <b>/dev/mapper/root-verity</b> (EROFS dm-verity 보호 읽기 전용 루트)</li>
@@ -259,5 +393,59 @@
       plugins: [ RevealHighlight ]
     });
   </script>
+
+  <!-- Fullscreen Diagram Zoom Lightbox -->
+  <div id="diagram-lightbox" role="dialog" aria-modal="true">
+    <div class="lb-toolbar">
+      <span id="lb-title" style="font-weight: 700;">Diagram Viewer</span>
+      <div class="lb-controls">
+        <button type="button" onclick="lbZoom(-25)">− 축소</button>
+        <button type="button" onclick="lbSetZoom(100)" id="lb-zoom-label">100%</button>
+        <button type="button" onclick="lbZoom(25)">+ 확대</button>
+        <button type="button" onclick="lbSetZoom(150)">150%</button>
+        <button type="button" onclick="lbSetZoom(200)">200%</button>
+        <a id="lb-interactive" href="#" target="_blank" rel="noopener">✨ Archify 인터랙티브 뷰어</a>
+        <button type="button" onclick="closeDiagramLightbox()" style="border-color:#fb7185;color:#fb7185;">✕ 닫기 (ESC)</button>
+      </div>
+    </div>
+    <div class="lb-viewport" id="lb-viewport" onclick="if(event.target===this) closeDiagramLightbox()">
+      <img id="lb-img" src="" alt="Expanded Diagram">
+    </div>
+  </div>
+  <script>
+    (function() {
+      var currentZoom = 100;
+      window.openDiagramLightbox = function(svgSrc, htmlHref, title) {
+        var lb = document.getElementById('diagram-lightbox');
+        var img = document.getElementById('lb-img');
+        var link = document.getElementById('lb-interactive');
+        document.getElementById('lb-title').textContent = title || 'Diagram Viewer';
+        img.src = svgSrc;
+        link.href = htmlHref;
+        currentZoom = 100;
+        lbSetZoom(100);
+        lb.classList.add('open');
+      };
+      window.closeDiagramLightbox = function() {
+        document.getElementById('diagram-lightbox').classList.remove('open');
+      };
+      window.lbSetZoom = function(pct) {
+        currentZoom = Math.max(50, Math.min(300, pct));
+        var img = document.getElementById('lb-img');
+        img.style.width = currentZoom + '%';
+        document.getElementById('lb-zoom-label').textContent = currentZoom + '%';
+      };
+      window.lbZoom = function(delta) {
+        lbSetZoom(currentZoom + delta);
+      };
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.getElementById('diagram-lightbox').classList.contains('open')) {
+          e.stopPropagation();
+          closeDiagramLightbox();
+        }
+      }, true);
+    })();
+  </script>
+
 </body>
 </html>
