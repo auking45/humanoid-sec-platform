@@ -59,6 +59,15 @@ hero:
 - **Secure World 기반 Cloud-Humanoid mTLS**:
   - Normal World 파일시스템에 개인키 비노출 원칙 준수.
   - OP-TEE PKCS#11 TA 내부 장치 키 격리 보관 및 OpenSSL 3.x Provider 연동 상호 인증 수행.
+- **양자 내성 암호 (PQC Hybrid)**:
+  - NIST FIPS 203 (`ML-KEM-768`) 하이브리드 TLS 1.3 키 교환 및 FIPS 204 (`ML-DSA-65`) + RSA-3072 듀얼 서명 검증 체계.
+- **기능 안전 & Secure World 긴급 제동 킬스위치**:
+  - Normal World 커널 장악 시에도 OP-TEE 전용 Secure GPIO 릴레이와 Watchdog FIQ로 50ms 이내 Safe Torque-Off(STO) 물리 전원 차단 보장.
+- **A/B 듀얼 슬롯 안전 OTA & eMMC RPMB 안티롤백**:
+  - 3-Strike 부팅 검증 자동 폴백 상태 머신 및 eMMC RPMB 하드웨어 단조 카운터(SVN) 기반 다운그레이드 공격 차단.
+- **물리 하드웨어 HIL 테스트베드 & Red Team 취약점 실습 연구소**:
+  - USB 4채널 릴레이 + UART 5대 보안 체크포인트 자동 검증 파이프라인 (`./humanoid.sh hil`).
+  - 8대 아키텍처 설정 오류 + 6대 C/C++ 메모리 안전성 및 암호 오용(총 14대) 실증 연구소 (`./humanoid.sh redteam`).
 
 ---
 
@@ -77,7 +86,7 @@ hero:
    - SoftHSMv2, `tpm2-tools`, `erofs-utils`, `ccache` (20GB 캐시 볼륨)
 
 ### 3.3. 통합 마스터 CLI (`./humanoid.sh`) 원클릭 실행
-- 저장소 클론 직후 밑바닥(Scratch)부터 **키 프로비저닝 → L4T 소스 확보 → TF-A/OP-TEE/커널/EROFS 빌드 → Secure Boot 서명 → QEMU 부팅 검증 → 52개 자동화 테스트 & 5대 공격 데모**까지 `./humanoid.sh` 단일 명령어로 제어함.
+- 저장소 클론 직후 밑바닥(Scratch)부터 **키 프로비저닝 → L4T 소스 확보 → TF-A/OP-TEE/커널/EROFS 빌드 → Secure Boot 서명 → QEMU 부팅 검증 → 84개 자동화 테스트, 13대 공격 데모, 14대 Red Team 취약점 연구소, HIL 테스트**까지 `./humanoid.sh` 단일 명령어로 제어함.
 
 ```bash
 # 1. Scratch부터 전체 환경 구축 + 빌드 + 부팅 실검증 + 전체 테스트/공격 데모 원클릭 실행 (Minimal 프로필)
@@ -90,9 +99,11 @@ hero:
 ./humanoid.sh run --ubuntu
 ./humanoid.sh run --minimal
 
-# 4. 전체 52개 테스트 슈트 및 Red/Blue Team 5대 공격 시뮬레이션 실행
+# 4. 전체 84개 테스트 슈트, 13대 공격 시뮬레이션(ATK-01~13), 14대 Red Team 연구소, HIL 검증 실행
 ./humanoid.sh verify
 ./humanoid.sh attack
+./humanoid.sh redteam
+./humanoid.sh hil
 
 # 5. 현재 빌드 아티팩트, HSM 토큰 키, eFuse 상태 점검
 ./humanoid.sh status
@@ -129,18 +140,26 @@ hero:
 ### 5.1. 보안 입문 & 핵심 기술 가이드
 | 기술 주제 | 국문 가이드 | 영문 가이드 | 세미나 발표 슬라이드 (Reveal.js) |
 | :--- | :--- | :--- | :--- |
-| **01. 키 관리와 PKCS#11** | [01_key_management_and_pkcs11.md](docs/guides/01_key_management_and_pkcs11.md) | [01_key_management_and_pkcs11.md](docs/en/guides/01_key_management_and_pkcs11.md) | [guide_01_key_management_and_pkcs11.html](presentations/guide_01_key_management_and_pkcs11.html) |
-| **02. ARM TrustZone & fTPM** | [02_trustzone_and_ftpm.md](docs/guides/02_trustzone_and_ftpm.md) | [02_trustzone_and_ftpm.md](docs/en/guides/02_trustzone_and_ftpm.md) | [guide_02_trustzone_and_ftpm.html](presentations/guide_02_trustzone_and_ftpm.html) |
-| **03. 리눅스 커널 하드닝** | [03_linux_kernel_hardening.md](docs/guides/03_linux_kernel_hardening.md) | [03_linux_kernel_hardening.md](docs/en/guides/03_linux_kernel_hardening.md) | [guide_03_linux_kernel_hardening.html](presentations/guide_03_linux_kernel_hardening.html) |
-| **04. 스토리지 무결성 & dm-verity** | [04_storage_integrity_verity.md](docs/guides/04_storage_integrity_verity.md) | [04_storage_integrity_verity.md](docs/en/guides/04_storage_integrity_verity.md) | [guide_04_storage_integrity_verity.html](presentations/guide_04_storage_integrity_verity.html) |
-| **05. 런타임 원격 증명 & mTLS** | [05_runtime_attestation_and_mtls.md](docs/guides/05_runtime_attestation_and_mtls.md) | [05_runtime_attestation_and_mtls.md](docs/en/guides/05_runtime_attestation_and_mtls.md) | [guide_05_runtime_attestation_and_mtls.html](presentations/guide_05_runtime_attestation_and_mtls.html) |
-| **전체 세미나 허브 포털** | - | - | [📊 presentations/index.html](presentations/index.html) |
+| **01. 키 관리와 PKCS#11** | [01_key_management_and_pkcs11.md](/humanoid-sec-platform/guides/01-key-management-and-pkcs11/) | [01_key_management_and_pkcs11.md](/humanoid-sec-platform/en/guides/01-key-management-and-pkcs11/) | [guide_01_key_management_and_pkcs11.html](/humanoid-sec-platform/presentations/guide_01_key_management_and_pkcs11.html) |
+| **02. ARM TrustZone & fTPM** | [02_trustzone_and_ftpm.md](/humanoid-sec-platform/guides/02-trustzone-and-ftpm/) | [02_trustzone_and_ftpm.md](/humanoid-sec-platform/en/guides/02-trustzone-and-ftpm/) | [guide_02_trustzone_and_ftpm.html](/humanoid-sec-platform/presentations/guide_02_trustzone_and_ftpm.html) |
+| **03. 리눅스 커널 하드닝** | [03_linux_kernel_hardening.md](/humanoid-sec-platform/guides/03-linux-kernel-hardening/) | [03_linux_kernel_hardening.md](/humanoid-sec-platform/en/guides/03-linux-kernel-hardening/) | [guide_03_linux_kernel_hardening.html](/humanoid-sec-platform/presentations/guide_03_linux_kernel_hardening.html) |
+| **04. 스토리지 무결성 & dm-verity** | [04_storage_integrity_verity.md](/humanoid-sec-platform/guides/04-storage-integrity-verity/) | [04_storage_integrity_verity.md](/humanoid-sec-platform/en/guides/04-storage-integrity-verity/) | [guide_04_storage_integrity_verity.html](/humanoid-sec-platform/presentations/guide_04_storage_integrity_verity.html) |
+| **05. 런타임 원격 증명 & mTLS** | [05_runtime_attestation_and_mtls.md](/humanoid-sec-platform/guides/05-runtime-attestation-and-mtls/) | [05_runtime_attestation_and_mtls.md](/humanoid-sec-platform/en/guides/05-runtime-attestation-and-mtls/) | [guide_05_runtime_attestation_and_mtls.html](/humanoid-sec-platform/presentations/guide_05_runtime_attestation_and_mtls.html) |
+| **06. 양자 내성 암호 (PQC/Hybrid)** | [06_post_quantum_cryptography_pqc.md](/humanoid-sec-platform/guides/06-post-quantum-cryptography-pqc/) | [06_post_quantum_cryptography_pqc.md](/humanoid-sec-platform/en/guides/06-post-quantum-cryptography-pqc/) | [guide_06_post_quantum_cryptography_pqc.html](/humanoid-sec-platform/presentations/guide_06_post_quantum_cryptography_pqc.html) |
+| **07. 기능 안전 & 긴급 제동 킬스위치** | [07_functional_safety_and_emergency_killswitch.md](/humanoid-sec-platform/guides/07-functional-safety-and-emergency-killswitch/) | [07_functional_safety_and_emergency_killswitch.md](/humanoid-sec-platform/en/guides/07-functional-safety-and-emergency-killswitch/) | [guide_07_functional_safety_and_emergency_killswitch.html](/humanoid-sec-platform/presentations/guide_07_functional_safety_and_emergency_killswitch.html) |
+| **08. 보안 A/B OTA & 롤백 방지** | [08_secure_ab_ota_and_anti_rollback.md](/humanoid-sec-platform/guides/08-secure-ab-ota-and-anti-rollback/) | [08_secure_ab_ota_and_anti_rollback.md](/humanoid-sec-platform/en/guides/08-secure-ab-ota-and-anti-rollback/) | [guide_08_secure_ab_ota_and_anti_rollback.html](/humanoid-sec-platform/presentations/guide_08_secure_ab_ota_and_anti_rollback.html) |
+| **09. 물리 하드웨어 HIL 테스트베드** | [09_hil_testbed_and_hardware_ci.md](/humanoid-sec-platform/guides/09-hil-testbed-and-hardware-ci/) | [09_hil_testbed_and_hardware_ci.md](/humanoid-sec-platform/en/guides/09-hil-testbed-and-hardware-ci/) | [guide_09_hil_testbed_and_hardware_ci.html](/humanoid-sec-platform/presentations/guide_09_hil_testbed_and_hardware_ci.html) |
+| **10. 8대 보안 설정 오류 & 익스플로잇** | [10_common_security_misconfigurations_and_exploits.md](/humanoid-sec-platform/guides/10-common-security-misconfigurations-and-exploits/) | [10_common_security_misconfigurations_and_exploits.md](/humanoid-sec-platform/en/guides/10-common-security-misconfigurations-and-exploits/) | [guide_10_common_security_misconfigurations_and_exploits.html](/humanoid-sec-platform/presentations/guide_10_common_security_misconfigurations_and_exploits.html) |
+| **11. 메모리 안전성 & 암호 오용 익스플로잇** | [11_memory_safety_and_cryptographic_exploits.md](/humanoid-sec-platform/guides/11-memory-safety-and-cryptographic-exploits/) | [11_memory_safety_and_cryptographic_exploits.md](/humanoid-sec-platform/en/guides/11-memory-safety-and-cryptographic-exploits/) | [guide_11_memory_safety_and_cryptographic_exploits.html](/humanoid-sec-platform/presentations/guide_11_memory_safety_and_cryptographic_exploits.html) |
+| **전체 세미나 허브 포털** | - | - | [📊 presentations/index.html](/humanoid-sec-platform/presentations/index.html) |
 
 ### 5.2. 설계 및 아키텍처 명세서
 | 문서명 | 국문 (Korean) | 영문 (English) |
 | :--- | :--- | :--- |
 | **마스터 실행 체크리스트** | [roadmap_checklist.md](/humanoid-sec-platform/roadmap-checklist/) | [roadmap_checklist.md](/humanoid-sec-platform/en/roadmap-checklist/) |
-| **E2E 검증 & 공격 실습 가이드** | [e2e_verification_guide.md](docs/e2e_verification_guide.md) | [e2e_verification_guide.md](docs/en/e2e_verification_guide.md) |
+| **E2E 검증 & 공격 실습 가이드** | [e2e_verification_guide.md](/humanoid-sec-platform/e2e-verification-guide/) | [e2e_verification_guide.md](/humanoid-sec-platform/en/e2e-verification-guide/) |
+| **공격 시나리오 및 다계층 방어 가이드** | [attack_defense_guide.md](/humanoid-sec-platform/attack-defense-guide/) | [attack_defense_guide.md](/humanoid-sec-platform/en/attack-defense-guide/) |
+| **물리 보드 배포 & 플래싱 가이드** | [hardware_deployment_guide.md](/humanoid-sec-platform/hardware-deployment-guide/) | [hardware_deployment_guide.md](/humanoid-sec-platform/en/hardware-deployment-guide/) |
 | **보안 요구사항 명세서** | [requirements.md](/humanoid-sec-platform/requirements/) | [requirements.md](/humanoid-sec-platform/en/requirements/) |
 | **시스템 아키텍처 명세서** | [architecture.md](/humanoid-sec-platform/architecture/) | [architecture.md](/humanoid-sec-platform/en/architecture/) |
 | **키 관리 및 HSM/mTLS 아키텍처** | [key_management_hsm.md](/humanoid-sec-platform/key-management-hsm/) | [key_management_hsm.md](/humanoid-sec-platform/en/key-management-hsm/) |

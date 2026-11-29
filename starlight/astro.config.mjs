@@ -83,6 +83,7 @@ export default defineConfig({
             { label: '08. 보안 A/B OTA & 롤백 방지', translations: { en: '08. Secure A/B OTA & Anti-Rollback' }, slug: 'guides/08-secure-ab-ota-and-anti-rollback' },
             { label: '09. 물리 하드웨어 HIL 테스트베드', translations: { en: '09. Physical Hardware HIL Testbed' }, slug: 'guides/09-hil-testbed-and-hardware-ci' },
             { label: '10. 8대 보안 설정 오류 & 익스플로잇', translations: { en: '10. Security Misconfigurations & Exploits' }, slug: 'guides/10-common-security-misconfigurations-and-exploits' },
+            { label: '11. 메모리 안전성 & 암호 오용 익스플로잇', translations: { en: '11. Memory Safety & Crypto Exploits' }, slug: 'guides/11-memory-safety-and-cryptographic-exploits' },
           ],
         },
         {

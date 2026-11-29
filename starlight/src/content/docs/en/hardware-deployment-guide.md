@@ -66,7 +66,7 @@ Compile the authentic Tegra kernel including SoC drivers and security hardening 
 > If signing keys (`SecureBootKey`) are lost or burned improperly, the hardware is permanently rendered unbootable (Hard Brick). Always ensure full SoftHSM token backup before proceeding.
 
 ### 4.1. eFuse XML Specification
-Inspect [`configs/secureboot/fuse_config.xml`](file:///home/auking45/repos/humanoid-sec-platform/configs/secureboot/fuse_config.xml):
+Inspect [`configs/secureboot/fuse_config.xml`](https://github.com/auking45/humanoid-sec-platform/blob/main/configs/secureboot/fuse_config.xml):
 - `PublicKeyHash`: Specifies 256-bit SHA-256 digest of SoftHSM `SecureBootKey_pub.pem`.
 - `BootSecurityInfo`: `0x209` (RSA 3072 + SHA256 PKC scheme enabled).
 - `SecurityMode`: `0x0` (open/test stage) vs. `0x1` (production lock).

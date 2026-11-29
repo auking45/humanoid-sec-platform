@@ -36,7 +36,7 @@ description: "Robot-specific attack surfaces, STRIDE threat analysis matrix, and
 
 ## 3. STRIDE Threat Analysis Matrix & 10 Attack Scenarios
 
-> 💡 *For comprehensive technical specifications and automated attack verification code, refer to the [Attack Scenarios & Defense-in-Depth Guide](./attack_defense_guide.md).*
+> 💡 *For comprehensive technical specifications and automated attack verification code, refer to the [Attack Scenarios & Defense-in-Depth Guide](/humanoid-sec-platform/en/attack-defense-guide/).*
 
 | Threat Category (STRIDE) | Attack Scenario ID & Title | Risk | Impact | Implemented Security Control |
 | :---: | :--- | :---: | :--- | :--- |

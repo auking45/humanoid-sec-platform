@@ -1,12 +1,12 @@
 # Humanoid Security Platform — Attack Scenarios & Defense-in-Depth Verification Guide
 
-> **Purpose**: Proves the architectural necessity and technical defense mechanisms of the platform's 10 core security controls against physical, network, and runtime threats in humanoid robot autonomous environments.  
+> **Purpose**: Proves the architectural necessity and technical defense mechanisms of the platform's 13 core security controls against physical, network, quantum, safety, and runtime threats in humanoid robot autonomous environments.  
 > **Verification Harness**: `tests/test_attack_scenarios.py` (Red/Blue Team Attack Simulation Suite)  
 > **Core Principles**: Defense-in-Depth, Least Privilege, Fail-Secure Enforcement  
 
 ---
 
-## 1. End-to-End Attack & Defense Matrix (ATK-01 through ATK-10)
+## 1. End-to-End Attack & Defense Matrix (ATK-01 through ATK-13)
 
 | Attack ID | Phase | Scenario Description | STRIDE Category | Vulnerable Baseline | Hardened Platform Security Control | Security Outcome |
 | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
@@ -20,6 +20,9 @@
 | **ATK-08** | Phase 3 | Normal World TrustZone Memory Intrusion & Storage Rollback | **Tampering / Elevation** | Compromised kernel accesses TZDRAM or replays stale fTPM state | **ARM TrustZone Hardware Bus Firewall + RPMB Write Counter Auth** | Hardware bus error on secure RAM access; rollback rejected with `TEE_ERROR_SECURITY` |
 | **ATK-09** | Phase 5 | Runtime Executable Tampering & Stripped IMA xattr | **Tampering** | Unverified executable runs without integrity appraisal | **IMA Appraisal (`ima_policy=tcb`) + HSM ECDSA Signature Enforcement** | Missing or invalid `security.ima` signature triggers `EACCES` execution failure |
 | **ATK-10** | Phase 6 | Network MITM & Rogue Motion Command Injection | **Spoofing / Tampering** | Unauthenticated or one-way TLS allows forged control packets | **TLS 1.3 Mutual TLS (mTLS) + Perfect Forward Secrecy (PFS)** | Handshake aborted for untrusted server; session traffic secure against eavesdropping |
+| **ATK-11** | Phase 9 | HNDL Quantum Eavesdropping & Classical Cryptanalysis | **Information Disclosure / Tampering** | Classical-only RSA/ECDH traffic can be decrypted retroactively by future quantum computers | **NIST FIPS 203 (ML-KEM-768) Hybrid TLS + FIPS 204 (ML-DSA-65) Dual Signatures** | Quantum-resistant hybrid session keys established; forged PQC signatures immediately rejected |
+| **ATK-12** | Phase 10 | Compromised Kernel Actuator Runaway & E-Stop Bypass | **Denial of Service / Elevation** | Rootkit overrides Normal World Linux sysfs GPIO relays to sustain physical runaway | **OP-TEE Secure World Isolated GPIO Relays + Watchdog FIQ (STO < 50ms)** | Linux access hardware-blocked; missed heartbeat or signed E-Stop cuts motor power immediately |
+| **ATK-13** | Phase 11 | Vulnerable Firmware Downgrade & Corrupted Slot Bootloop | **Tampering / Denial of Service** | Legitimately signed legacy v1.0 firmware re-flashed or mid-OTA power loss bricks robot | **A/B Dual-Slot 3-Strike Auto-Fallback + eMMC RPMB Monotonic SVN Counter** | `SVN < Hardware` packages rejected; 3 boot failures automatically revert to previous good slot |
 
 ---
 
@@ -119,7 +122,7 @@
 ---
 
 ### [ATK-10] Network MITM & Rogue Motion Command Injection (TLS 1.3 mTLS & PFS)
-- **Attack Vector**: Attacker injects a rogue rogue proxy on wireless networks to present false server certificates and issue forged robot control commands.
+- **Attack Vector**: Attacker injects a rogue proxy on wireless networks to present false server certificates and issue forged robot control commands.
 - **Vulnerable Baseline**: One-way or unverified TLS connections trust spoofed control servers.
 - **Hardened Defense**:
   - TLS 1.3 Mutual TLS verifies client and server certificates against platform CA trust root.
@@ -128,13 +131,44 @@
 
 ---
 
+### [ATK-11] Harvest Now, Decrypt Later (HNDL) & Quantum Cryptanalysis (PQC)
+- **Attack Vector**: Adversaries record encrypted fleet traffic today to decrypt later via Shor's algorithm, or forge classical signatures once quantum computers mature.
+- **Vulnerable Baseline**: Classical-only X25519 or RSA-3072 loses long-term confidentiality and authenticity.
+- **Hardened Defense**:
+  - Hybrid TLS 1.3 combines X25519 with NIST FIPS 203 (`ML-KEM-768`) for quantum-resistant key exchange.
+  - Dual signatures combine RSA-3072 with NIST FIPS 204 (`ML-DSA-65`); failure of either algorithm aborts verification.
+- **Automated Test**: `test_atk11_quantum_cryptanalysis_and_hndl_defense`
+
+---
+
+### [ATK-12] Compromised Kernel Actuator Override & TEE Kill-Switch Defense
+- **Attack Vector**: An attacker with Linux Ring 0 control induces actuator runaway and disables software E-Stop daemons or holds Linux sysfs GPIO pins HIGH.
+- **Vulnerable Baseline**: Sharing motor power cutoff authority with the Normal World kernel allows physical destruction.
+- **Hardened Defense**:
+  - Motor inverter relays are physically isolated to OP-TEE Secure World GPIO (unmapped from Linux page tables).
+  - Secure Watchdog FIQ expiration or signed Cloud E-Stop triggers Safe Torque-Off (STO) in under 50ms.
+- **Automated Test**: `test_atk12_actuator_hijack_and_tee_killswitch_defense`
+
+---
+
+### [ATK-13] Firmware Downgrade Attack & Corrupted Slot Bootloop (A/B OTA & RPMB)
+- **Attack Vector**: Attacker flashes a legitimately signed legacy firmware version containing known CVEs, or induces power loss/corruption mid-OTA to brick the robot.
+- **Vulnerable Baseline**: Signature-only validation allows downgrade attacks, and single-slot partitions brick on interrupted flashes.
+- **Hardened Defense**:
+  - OP-TEE eMMC RPMB monotonic counter rejects any package with `SVN_candidate < SVN_hardware` (`ROLLBACK_DETECTED`).
+  - A/B dual-slot state machine automatically reverts to the previous verified slot after 3 failed trial boots.
+- **Automated Test**: `test_atk13_firmware_downgrade_and_ab_fallback_defense`
+
+---
+
 ## 3. Automated Execution & Verification
 
-Run the entire 10-point test suite locally or within CI:
+Run the entire 13-point test suite locally or within CI:
 
 ```bash
 python3 -m unittest tests/test_attack_scenarios.py -v
+./humanoid.sh attack
 ```
 
-Expected output: 10/10 attack scenarios verified (Fail-Secure behavior confirmed across all vectors).
+Expected output: 13/13 attack scenarios verified (Fail-Secure behavior confirmed across all vectors).
 

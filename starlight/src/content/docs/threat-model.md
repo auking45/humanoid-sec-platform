@@ -36,7 +36,7 @@ description: "로봇 특화 공격 표면 분석, STRIDE 위협 매트릭스 및
 
 ## 3. STRIDE 위협 분석 매트릭스 및 10대 실증 공격 시나리오
 
-> 💡 *공격 시나리오별 심층 기술 명세 및 방어 검증 코드는 [공격 시나리오 및 다계층 방어 검증 가이드](./attack_defense_guide.md) 참조.*
+> 💡 *공격 시나리오별 심층 기술 명세 및 방어 검증 코드는 [공격 시나리오 및 다계층 방어 검증 가이드](/humanoid-sec-platform/attack-defense-guide/) 참조.*
 
 | 위협 카테고리 (STRIDE) | 공격 시나리오 ID 및 명칭 | 위험도 | 영향도 (Impact) | 대응 보안 통제 (Security Control) |
 | :---: | :--- | :---: | :--- | :--- |

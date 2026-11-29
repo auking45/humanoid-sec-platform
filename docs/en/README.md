@@ -5,8 +5,8 @@
 [![CI Security Verification](https://github.com/auking45/humanoid-sec-platform/actions/workflows/ci_security_verify.yml/badge.svg)](https://github.com/auking45/humanoid-sec-platform/actions/workflows/ci_security_verify.yml)
 [![Deploy Documentation](https://github.com/auking45/humanoid-sec-platform/actions/workflows/deploy_docs.yml/badge.svg)](https://github.com/auking45/humanoid-sec-platform/actions/workflows/deploy_docs.yml)
 [![Documentation Portal](https://img.shields.io/badge/Docs-Starlight%20Portal-00f0ff.svg)](https://auking45.github.io/humanoid-sec-platform/en/)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Dev Container](https://img.shields.io/badge/Dev%20Container-Ready-green?logo=visualstudiocode)](.devcontainer/devcontainer.json)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../../LICENSE)
+[![Dev Container](https://img.shields.io/badge/Dev%20Container-Ready-green?logo=visualstudiocode)](../../.devcontainer/devcontainer.json)
 
 🌐 **[한국어 문서 (Korean Documentation)](../../README.md)** | **[Official Documentation Portal](https://auking45.github.io/humanoid-sec-platform/en/)**
 
@@ -39,6 +39,15 @@
 - **Secure World Cloud-Humanoid mTLS**:
   - Robot identity private keys sealed within OP-TEE Secure World SRAM (non-extractable).
   - OpenSSL 3.x Provider transparently delegates TLS 1.3 handshake cryptographic signatures to Secure World.
+- **Post-Quantum Cryptography (PQC Hybrid)**:
+  - NIST FIPS 203 (`ML-KEM-768`) hybrid TLS 1.3 key exchange and FIPS 204 (`ML-DSA-65`) + RSA-3072 dual-signature verification.
+- **Functional Safety & Secure World Fail-Safe Kill-Switch**:
+  - Isolated OP-TEE Secure GPIO motor cutoff relays and Watchdog FIQ guaranteeing Safe Torque-Off (STO) within 50ms even if Linux Ring 0 is compromised.
+- **Secure A/B Dual-Slot OTA & eMMC RPMB Anti-Rollback**:
+  - 3-strike trial boot fallback state machine and hardware eMMC RPMB monotonic SVN counter defeating downgrade attacks.
+- **Physical HIL Testbed & Red Team Vulnerability Lab**:
+  - Automated USB 4-channel relay + UART 5-checkpoint verification pipeline (`./humanoid.sh hil`).
+  - 8 architectural misconfigurations + 6 C/C++ memory safety & cryptographic misuse scenarios (`./humanoid.sh redteam`).
 
 ---
 
@@ -57,7 +66,7 @@
    - SoftHSMv2, `tpm2-tools`, `erofs-utils`, `ccache` (20GB persistent cache volume)
 
 ### 3.3. Unified Master CLI (`./humanoid.sh`) One-Click Execution
-- From a fresh `git clone`, `./humanoid.sh` orchestrates the entire lifecycle from scratch: **HSM Key Provisioning → L4T Source Fetch → TF-A/OP-TEE/Kernel/EROFS Build → Secure Boot Signing → QEMU Boot Verification → 52 Automated Tests & 5 Red/Blue Team Attack Scenarios**.
+- From a fresh `git clone`, `./humanoid.sh` orchestrates the entire lifecycle from scratch: **HSM Key Provisioning → L4T Source Fetch → TF-A/OP-TEE/Kernel/EROFS Build → Secure Boot Signing → QEMU Boot Verification → 84 Automated Tests, 13 Attack Scenarios, 14 Red Team Lab Demos, and HIL Testing**.
 
 ```bash
 # 1. One-click end-to-end setup, build, boot verification & attack test from scratch (Minimal profile)
@@ -70,9 +79,11 @@
 ./humanoid.sh run --ubuntu
 ./humanoid.sh run --minimal
 
-# 4. Run full 52-test verification suite and Red/Blue Team 5 attack simulations
+# 4. Run full 84-test verification suite, 13 attack simulations (ATK-01~13), 14 Red Team scenarios, and HIL testbed
 ./humanoid.sh verify
 ./humanoid.sh attack
+./humanoid.sh redteam
+./humanoid.sh hil
 
 # 5. Inspect build artifacts, HSM token keys, and SoC eFuse status
 ./humanoid.sh status
@@ -104,12 +115,31 @@
 
 ---
 
-## 5. Documentation Links
+## 5. Guides, Presentations & Documentation Links
 
+### 5.1. Beginner & Core Technology Guides
+| Topic | Korean Guide | English Guide | Seminar Slides (Reveal.js) |
+| :--- | :--- | :--- | :--- |
+| **01. Key Management & PKCS#11** | [01_key_management_and_pkcs11.md](../guides/01_key_management_and_pkcs11.md) | [01_key_management_and_pkcs11.md](guides/01_key_management_and_pkcs11.md) | [guide_01_key_management_and_pkcs11.html](../../presentations/guide_01_key_management_and_pkcs11.html) |
+| **02. ARM TrustZone & fTPM** | [02_trustzone_and_ftpm.md](../guides/02_trustzone_and_ftpm.md) | [02_trustzone_and_ftpm.md](guides/02_trustzone_and_ftpm.md) | [guide_02_trustzone_and_ftpm.html](../../presentations/guide_02_trustzone_and_ftpm.html) |
+| **03. Linux Kernel Hardening** | [03_linux_kernel_hardening.md](../guides/03_linux_kernel_hardening.md) | [03_linux_kernel_hardening.md](guides/03_linux_kernel_hardening.md) | [guide_03_linux_kernel_hardening.html](../../presentations/guide_03_linux_kernel_hardening.html) |
+| **04. Storage Integrity & dm-verity** | [04_storage_integrity_verity.md](../guides/04_storage_integrity_verity.md) | [04_storage_integrity_verity.md](guides/04_storage_integrity_verity.md) | [guide_04_storage_integrity_verity.html](../../presentations/guide_04_storage_integrity_verity.html) |
+| **05. Runtime Attestation & mTLS** | [05_runtime_attestation_and_mtls.md](../guides/05_runtime_attestation_and_mtls.md) | [05_runtime_attestation_and_mtls.md](guides/05_runtime_attestation_and_mtls.md) | [guide_05_runtime_attestation_and_mtls.html](../../presentations/guide_05_runtime_attestation_and_mtls.html) |
+| **06. Post-Quantum Cryptography (PQC)** | [06_post_quantum_cryptography_pqc.md](../guides/06_post_quantum_cryptography_pqc.md) | [06_post_quantum_cryptography_pqc.md](guides/06_post_quantum_cryptography_pqc.md) | [guide_06_post_quantum_cryptography_pqc.html](../../presentations/guide_06_post_quantum_cryptography_pqc.html) |
+| **07. Functional Safety & Kill-Switch** | [07_functional_safety_and_emergency_killswitch.md](../guides/07_functional_safety_and_emergency_killswitch.md) | [07_functional_safety_and_emergency_killswitch.md](guides/07_functional_safety_and_emergency_killswitch.md) | [guide_07_functional_safety_and_emergency_killswitch.html](../../presentations/guide_07_functional_safety_and_emergency_killswitch.html) |
+| **08. Secure A/B OTA & Anti-Rollback** | [08_secure_ab_ota_and_anti_rollback.md](../guides/08_secure_ab_ota_and_anti_rollback.md) | [08_secure_ab_ota_and_anti_rollback.md](guides/08_secure_ab_ota_and_anti_rollback.md) | [guide_08_secure_ab_ota_and_anti_rollback.html](../../presentations/guide_08_secure_ab_ota_and_anti_rollback.html) |
+| **09. Physical Hardware HIL Testbed** | [09_hil_testbed_and_hardware_ci.md](../guides/09_hil_testbed_and_hardware_ci.md) | [09_hil_testbed_and_hardware_ci.md](guides/09_hil_testbed_and_hardware_ci.md) | [guide_09_hil_testbed_and_hardware_ci.html](../../presentations/guide_09_hil_testbed_and_hardware_ci.html) |
+| **10. Security Misconfigurations & Exploits** | [10_common_security_misconfigurations_and_exploits.md](../guides/10_common_security_misconfigurations_and_exploits.md) | [10_common_security_misconfigurations_and_exploits.md](guides/10_common_security_misconfigurations_and_exploits.md) | [guide_10_common_security_misconfigurations_and_exploits.html](../../presentations/guide_10_common_security_misconfigurations_and_exploits.html) |
+| **11. Memory Safety & Crypto Exploits** | [11_memory_safety_and_cryptographic_exploits.md](../guides/11_memory_safety_and_cryptographic_exploits.md) | [11_memory_safety_and_cryptographic_exploits.md](guides/11_memory_safety_and_cryptographic_exploits.md) | [guide_11_memory_safety_and_cryptographic_exploits.html](../../presentations/guide_11_memory_safety_and_cryptographic_exploits.html) |
+| **Presentation Hub Portal** | - | - | [📊 presentations/index.html](../../presentations/index.html) |
+
+### 5.2. Architecture & Design Specifications
 | Document | Korean (국문) | English (영문) |
 | :--- | :--- | :--- |
 | **Master Roadmap Checklist** | [roadmap_checklist.md](../roadmap_checklist.md) | [roadmap_checklist.md](roadmap_checklist.md) |
 | **E2E Verification & Attack Lab** | [e2e_verification_guide.md](../e2e_verification_guide.md) | [e2e_verification_guide.md](e2e_verification_guide.md) |
+| **Attack Scenarios & Defense Guide** | [attack_defense_guide.md](../attack_defense_guide.md) | [attack_defense_guide.md](attack_defense_guide.md) |
+| **Physical Hardware Deployment Guide** | [hardware_deployment_guide.md](../hardware_deployment_guide.md) | [hardware_deployment_guide.md](hardware_deployment_guide.md) |
 | **Security Requirements (SRD)** | [requirements.md](../requirements.md) | [requirements.md](requirements.md) |
 | **System Architecture** | [architecture.md](../architecture.md) | [architecture.md](architecture.md) |
 | **Key Management & HSM / mTLS** | [key_management_hsm.md](../key_management_hsm.md) | [key_management_hsm.md](key_management_hsm.md) |

@@ -6,6 +6,10 @@ description: "Overcoming QEMU limits, multi-channel USB relay power automation, 
 > **Audience**: Security Engineers, Robotics DevOps Engineers, Embedded Firmware Developers  
 > **Key Topics**: Overcoming QEMU Virtual Limitations, Multi-Channel USB Relay Power Automation, UART Checkpoint Assertions, Continuous HIL Testbed Architecture
 
+> [!TIP] 📽️ **Seminar Presentation Slides (Reveal.js)**
+> An interactive full-screen seminar slide deck visualizing the core concepts of this guide is available:
+> 👉 **[Open Interactive Slide Deck (`guide_09_hil_testbed_and_hardware_ci.html`)](/humanoid-sec-platform/presentations/guide_09_hil_testbed_and_hardware_ci.html)** (New Window Fullscreen) | [📊 Presentation Hub](/humanoid-sec-platform/presentations/index.html)
+
 ---
 
 ## 1. Beyond Virtual Emulation: Why Physical HIL Testing Is Indispensable
@@ -33,7 +37,7 @@ Traditionally, flashing an NVIDIA Jetson board requires manual cable disconnecti
 - Pin shorts or voltage spikes during manual probing risk frying expensive development boards.
 
 ### 2.2. USB 4-Channel Relay Controller Mechanics
-The HIL testbed automates all physical switching using a programmable **USB Multi-Channel Relay Module** ([`tools/hil/usb_relay_ctrl.py`](file:///home/auking45/repos/humanoid-sec-platform/tools/hil/usb_relay_ctrl.py)):
+The HIL testbed automates all physical switching using a programmable **USB Multi-Channel Relay Module** ([`tools/hil/usb_relay_ctrl.py`](https://github.com/auking45/humanoid-sec-platform/blob/main/tools/hil/usb_relay_ctrl.py)):
 - **Channel 1 (19V DC Main Power)**: Cold board power cutting and application.
 - **Channel 2 (Force Recovery Pin)**: Asserting and releasing the SoC Recovery pin to ground.
 - **Channel 3 (Reset Pin)**: Hardware reset pulsing.
@@ -57,7 +61,7 @@ The HIL testbed automates all physical switching using a programmable **USB Mult
 
 ## 3. Real-Time UART Serial Security Checkpoint Assertion
 
-As the physical board boots, the testbed monitors raw serial console logs over FTDI/CH340 (115200 bps 8N1) and asserts **5 Critical Security Checkpoints** in real time ([`tools/hil/uart_checkpoint_checker.py`](file:///home/auking45/repos/humanoid-sec-platform/tools/hil/uart_checkpoint_checker.py)):
+As the physical board boots, the testbed monitors raw serial console logs over FTDI/CH340 (115200 bps 8N1) and asserts **5 Critical Security Checkpoints** in real time ([`tools/hil/uart_checkpoint_checker.py`](https://github.com/auking45/humanoid-sec-platform/blob/main/tools/hil/uart_checkpoint_checker.py)):
 
 | Checkpoint ID | Boot Stage | Verification Pattern (Regex) | Security Guarantee |
 | :--- | :--- | :--- | :--- |
@@ -74,7 +78,7 @@ If any checkpoint fails or times out, the HIL runner immediately fails the pipel
 ## 4. Master CLI & HIL Hands-on Workflow
 
 ### 4.1. Single-Command HIL Execution
-Trigger the HIL pipeline via [`humanoid.sh`](file:///home/auking45/repos/humanoid-sec-platform/humanoid.sh):
+Trigger the HIL pipeline via [`humanoid.sh`](https://github.com/auking45/humanoid-sec-platform/blob/main/humanoid.sh):
 
 ```bash
 # Automated HIL run (defaults to simulation if no physical board connected)

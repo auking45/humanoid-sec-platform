@@ -63,7 +63,7 @@ QEMU 에뮬레이션 전용 드라이버(`qemu_compat.config`)를 제외하고, 
 > 서명키(`SecureBootKey`)가 분실되거나 잘못 소각될 경우 보드가 영구적으로 부팅 불능(Hard Brick) 상태에 빠짐. 반드시 SoftHSM 토큰 백업 완료 후 진행할 것.
 
 ### 4.1. eFuse XML 명세 검증
-NVIDIA 공식 R39.2.1 규격 설정 파일 [`configs/secureboot/fuse_config.xml`](file:///home/auking45/repos/humanoid-sec-platform/configs/secureboot/fuse_config.xml)을 점검:
+NVIDIA 공식 R39.2.1 규격 설정 파일 [`configs/secureboot/fuse_config.xml`](../configs/secureboot/fuse_config.xml)을 점검:
 - `PublicKeyHash`: SoftHSM `SecureBootKey_pub.pem`의 256-bit SHA-256 해시값 지정.
 - `BootSecurityInfo`: `0x209` (RSA 3072 + SHA256 PKC 체계 활성화).
 - `SecurityMode`: 테스트 단계에서는 `0x0`(열림), 최종 양산 배포 시 `0x1`(잠금).

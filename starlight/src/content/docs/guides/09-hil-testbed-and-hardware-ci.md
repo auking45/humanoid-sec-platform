@@ -6,6 +6,10 @@ description: "QEMU 가상 검증의 한계 극복, USB 다채널 릴레이 기�
 > **문서 대상**: 보안 엔지니어, 로보틱스 DevOps 엔지니어, 임베디드 펌웨어 개발자  
 > **핵심 주제**: 가상 머신(QEMU) 검증의 한계 극복, USB 다채널 릴레이 기반 전원/복구 모드 자동화, UART 보안 체크포인트 어설션, CI/CD HIL 테스트베드 구축
 
+> [!TIP] 📽️ **세미나 발표 슬라이드 (Reveal.js Presentation)**
+> 본 기술 가이드의 핵심 내용을 시각화한 대화형 전체화면 세미나 발표 슬라이드를 제공함:
+> 👉 **[인터랙티브 슬라이드 쇼 열기 (`guide_09_hil_testbed_and_hardware_ci.html`)](/humanoid-sec-platform/presentations/guide_09_hil_testbed_and_hardware_ci.html)** (새 창 전체화면) | [📊 전체 발표자료 허브](/humanoid-sec-platform/presentations/index.html)
+
 ---
 
 ## 1. 가상 머신(QEMU) 검증을 넘어: 왜 물리 HIL 테스트베드가 필수적인가?
@@ -33,7 +37,7 @@ description: "QEMU 가상 검증의 한계 극복, USB 다채널 릴레이 기�
 - 핀 쇼트나 과전압으로 인한 개발용 고가 보드 손상 위험.
 
 ### 2.2. USB 4채널 릴레이 시퀀서 동작 원리
-HIL 테스트베드는 호스트 CI 러너의 제어를 받는 **USB 4-채널 릴레이 모듈**([`tools/hil/usb_relay_ctrl.py`](file:///home/auking45/repos/humanoid-sec-platform/tools/hil/usb_relay_ctrl.py))을 직결하여 밀리초 단위로 제어함:
+HIL 테스트베드는 호스트 CI 러너의 제어를 받는 **USB 4-채널 릴레이 모듈**([`tools/hil/usb_relay_ctrl.py`](https://github.com/auking45/humanoid-sec-platform/blob/main/tools/hil/usb_relay_ctrl.py))을 직결하여 밀리초 단위로 제어함:
 - **Channel 1 (19V DC Main VDD)**: Jetson 메인 전원 인가 및 완전 차단(Cold Power Cycle).
 - **Channel 2 (Force Recovery Pin)**: Jetson 보드 버튼 핀헤더의 Recovery 핀을 GND로 강제 단락/해제.
 - **Channel 3 (Reset Pin)**: 하드웨어 리셋 핀 제어.
@@ -57,7 +61,7 @@ HIL 테스트베드는 호스트 CI 러너의 제어를 받는 **USB 4-채널 �
 
 ## 3. 실시간 직렬 UART 보안 체크포인트 어설션
 
-보드가 정상 부팅된 후 직렬 디버그 포트(FTDI / CH340, 115200 bps 8N1)를 통해 실시간으로 쏟아지는 커널 및 펌웨어 부팅 로그를 감시하여, **5대 보안 체크포인트**가 모두 충족되는지 정규식 기반으로 자동 판정함 ([`tools/hil/uart_checkpoint_checker.py`](file:///home/auking45/repos/humanoid-sec-platform/tools/hil/uart_checkpoint_checker.py)):
+보드가 정상 부팅된 후 직렬 디버그 포트(FTDI / CH340, 115200 bps 8N1)를 통해 실시간으로 쏟아지는 커널 및 펌웨어 부팅 로그를 감시하여, **5대 보안 체크포인트**가 모두 충족되는지 정규식 기반으로 자동 판정함 ([`tools/hil/uart_checkpoint_checker.py`](https://github.com/auking45/humanoid-sec-platform/blob/main/tools/hil/uart_checkpoint_checker.py)):
 
 | 체크포인트 ID | 감시 단계 | 검증 패턴 (Regex) | 보안 의미 |
 | :--- | :--- | :--- | :--- |
@@ -74,7 +78,7 @@ HIL 테스트베드는 호스트 CI 러너의 제어를 받는 **USB 4-채널 �
 ## 4. 통합 마스터 CLI 및 HIL 테스트 실습
 
 ### 4.1. HIL 파이프라인 단일 명령 실행
-통합 마스터 CLI [`humanoid.sh`](file:///home/auking45/repos/humanoid-sec-platform/humanoid.sh)를 통해 가상 시뮬레이션 또는 실제 하드웨어 대상 HIL 테스트를 원클릭으로 구동 가능함:
+통합 마스터 CLI [`humanoid.sh`](https://github.com/auking45/humanoid-sec-platform/blob/main/humanoid.sh)를 통해 가상 시뮬레이션 또는 실제 하드웨어 대상 HIL 테스트를 원클릭으로 구동 가능함:
 
 ```bash
 # HIL 파이프라인 구동 (기본: 하드웨어 미연결 시 자동 시뮬레이션 모드)

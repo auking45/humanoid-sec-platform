@@ -393,62 +393,73 @@ def prepare_markdown(content: str, item: dict) -> str:
         lines = lines[1:]
     content = "\n".join(lines).strip()
 
-    # Rewrite relative paths for diagrams in Starlight context
+    # Rewrite relative paths for diagrams & presentations in Starlight context
     content = re.sub(r'\((?:\.\./|\./|docs/)*diagrams/([^)]+)\)', r'(/humanoid-sec-platform/diagrams/\1)', content)
+    content = re.sub(r'\((?:\.\./|\./)*presentations/([^)]+)\)', r'(/humanoid-sec-platform/presentations/\1)', content)
     content = re.sub(r'\(\.\./\.\./README\.md\)', r'(/humanoid-sec-platform/)', content)
-    content = re.sub(r'\(\.\./\.\./LICENSE\)', r'(https://github.com/auking45/humanoid-sec-platform/blob/main/LICENSE)', content)
-    content = re.sub(r'\(LICENSE\)', r'(https://github.com/auking45/humanoid-sec-platform/blob/main/LICENSE)', content)
+    content = re.sub(r'\((?:\.\./)*LICENSE\)', r'(https://github.com/auking45/humanoid-sec-platform/blob/main/LICENSE)', content)
+    content = re.sub(r'\((?:\.\./)*\.devcontainer/devcontainer\.json\)', r'(https://github.com/auking45/humanoid-sec-platform/blob/main/.devcontainer/devcontainer.json)', content)
+    content = re.sub(r'\((?:\.\./)+(tools/[^)]+|configs/[^)]+|humanoid\.sh|scripts/[^)]+|apps/[^)]+|tests/[^)]+)\)', r'(https://github.com/auking45/humanoid-sec-platform/blob/main/\1)', content)
     content = re.sub(r'\[docs/diagrams/\]\(\.\./diagrams/\)', r'[Archify Diagrams](/humanoid-sec-platform/en/diagrams/)', content)
 
-    # Rewrite repository-relative links in README files for the published site.
+    # Rewrite repository-relative links to docs, guides, and features for the published Starlight site.
     doc_routes = {
         "roadmap_checklist": "roadmap-checklist",
         "requirements": "requirements",
         "architecture": "architecture",
         "key_management_hsm": "key-management-hsm",
         "threat_model": "threat-model",
+        "e2e_verification_guide": "e2e-verification-guide",
+        "attack_defense_guide": "attack-defense-guide",
+        "hardware_deployment_guide": "hardware-deployment-guide",
     }
-    locale_prefix = "en/" if "en/" in item["dest"] else ""
+    locale_prefix = "en/" if item["dest"].startswith("en/") else ""
+
+    # Rewrite guide & feature links (e.g. docs/guides/01_foo.md, docs/en/guides/01_foo.md, ../guides/01_foo.md, guides/01_foo.md)
+    def rewrite_subdoc(match):
+        prefix_en = match.group(1)
+        subdir = match.group(2)
+        slug = match.group(3).replace("_", "-")
+        if prefix_en:
+            loc = "en/"
+        elif match.group(0).startswith("(docs/") or match.group(0).startswith("(../"):
+            loc = ""
+        else:
+            loc = locale_prefix
+        return f"(/humanoid-sec-platform/{loc}{subdir}/{slug}/)"
+
     content = re.sub(
-        r'\((?:\.\./)?docs/(en/)?(roadmap_checklist|requirements|architecture|key_management_hsm|threat_model)\.md\)',
-        lambda match: (
-            f"(/humanoid-sec-platform/{'en/' if match.group(1) else locale_prefix}"
-            f"{doc_routes[match.group(2)]}/)"
-        ),
+        r'\((?:(?:\.\./|\./)*docs/)?(en/)?(?:\.\./|\./)*(guides|features)/([a-zA-Z0-9_-]+)\.md\)',
+        rewrite_subdoc,
         content,
     )
+
+    # Rewrite top-level doc links (e.g. docs/en/foo.md, docs/foo.md, ../foo.md, ./foo.md, foo.md)
+    doc_names_pat = "|".join(doc_routes.keys())
+    def rewrite_topdoc(match):
+        full = match.group(0)
+        explicit_en = match.group(1)
+        name = match.group(2)
+        if explicit_en:
+            loc = "en/"
+        elif full.startswith("(docs/") or full.startswith("(../"):
+            loc = ""
+        else:
+            loc = locale_prefix
+        return f"(/humanoid-sec-platform/{loc}{doc_routes[name]}/)"
+
     content = re.sub(
-        r'\((?:\.\./)?docs/diagrams/\)',
+        rf'\((?:(?:\.\./|\./)*docs/)?(en/)?(?:\.\./|\./)*({doc_names_pat})\.md\)',
+        rewrite_topdoc,
+        content,
+    )
+
+    content = re.sub(
+        r'\((?:\.\./)*docs/diagrams/\)',
         f"(/humanoid-sec-platform/{locale_prefix}diagrams/)",
         content,
     )
-    content = re.sub(
-        r'\(\.devcontainer/devcontainer\.json\)',
-        '(https://github.com/auking45/humanoid-sec-platform/blob/main/.devcontainer/devcontainer.json)',
-        content,
-    )
-
-    # Rewrite cross-doc links for Starlight
-    content = re.sub(r'\(\.\./roadmap_checklist\.md\)', r'(/humanoid-sec-platform/roadmap-checklist/)', content)
-    content = re.sub(r'\(\.\./requirements\.md\)', r'(/humanoid-sec-platform/requirements/)', content)
-    content = re.sub(r'\(\.\./architecture\.md\)', r'(/humanoid-sec-platform/architecture/)', content)
-    content = re.sub(r'\(\.\./key_management_hsm\.md\)', r'(/humanoid-sec-platform/key-management-hsm/)', content)
-    content = re.sub(r'\(\.\./threat_model\.md\)', r'(/humanoid-sec-platform/threat-model/)', content)
-
-    # Intra-doc links
-    if "en/" in item["dest"]:
-        content = re.sub(r'\(roadmap_checklist\.md\)', r'(/humanoid-sec-platform/en/roadmap-checklist/)', content)
-        content = re.sub(r'\(requirements\.md\)', r'(/humanoid-sec-platform/en/requirements/)', content)
-        content = re.sub(r'\(architecture\.md\)', r'(/humanoid-sec-platform/en/architecture/)', content)
-        content = re.sub(r'\(key_management_hsm\.md\)', r'(/humanoid-sec-platform/en/key-management-hsm/)', content)
-        content = re.sub(r'\(threat_model\.md\)', r'(/humanoid-sec-platform/en/threat-model/)', content)
-    else:
-        content = re.sub(r'\(roadmap_checklist\.md\)', r'(/humanoid-sec-platform/roadmap-checklist/)', content)
-        content = re.sub(r'\(requirements\.md\)', r'(/humanoid-sec-platform/requirements/)', content)
-        content = re.sub(r'\(architecture\.md\)', r'(/humanoid-sec-platform/architecture/)', content)
-        content = re.sub(r'\(key_management_hsm\.md\)', r'(/humanoid-sec-platform/key-management-hsm/)', content)
-        content = re.sub(r'\(threat_model\.md\)', r'(/humanoid-sec-platform/threat-model/)', content)
-        content = re.sub(r'\(docs/en/README\.md\)', r'(/humanoid-sec-platform/en/)', content)
+    content = re.sub(r'\(docs/en/README\.md\)', r'(/humanoid-sec-platform/en/)', content)
 
     title = item["title"]
     description = item["description"]
@@ -617,177 +628,87 @@ Data is preserved across container rebuilds via dedicated Docker volumes:
     print(f"[+] Generated: {quick_start_en}")
 
 def generate_diagrams_gallery():
-    # Korean version (concise noun-ending style)
+    diagrams = [
+        ("system_architecture", "1. 시스템 아키텍처 (System Architecture)", "1. System Architecture"),
+        ("secure_boot_sequence", "2. 보안 부팅 체인 (Secure Boot Sequence)", "2. Secure Boot Chain (Sequence)"),
+        ("trustzone_world_switch", "3. ARM TrustZone 월드 스위칭 (TrustZone World Switch)", "3. ARM TrustZone World Switch"),
+        ("kernel_hardening_layers", "4. Linux 6.8 KSPP 커널 하드닝 계층 (Kernel Hardening Layers)", "4. Linux 6.8 KSPP Kernel Hardening Layers"),
+        ("key_hierarchy", "5. 암호 키 계층 구조 (Cryptographic Key Hierarchy)", "5. Cryptographic Key Hierarchy"),
+        ("pkcs11_hsm_signing_delegation", "6. PKCS#11 HSM 서명 위임 (PKCS#11 Signing Delegation)", "6. PKCS#11 HSM Signing Delegation"),
+        ("secure_mtls_sequence", "7. Secure World 기반 Cloud-Humanoid mTLS", "7. Secure World-Based Cloud-Humanoid mTLS"),
+        ("storage_integrity_pipeline", "8. 스토리지 & 런타임 무결성 파이프라인 (EROFS + dm-verity + IMA)", "8. Storage & Runtime Integrity Pipeline (EROFS + dm-verity + IMA)"),
+        ("merkle_tree_verity", "9. dm-verity 머클 트리 구조 (Merkle Tree Verification)", "9. dm-verity Merkle Tree Structure"),
+        ("tpm_pcr_extend_flow", "10. IMA 측정 및 fTPM PCR 10 확장 흐름 (PCR Extend Flow)", "10. IMA Measurement & fTPM PCR 10 Extend Flow"),
+        ("remote_attestation_flow", "11. 원격 증명 및 관제 검증 흐름 (Remote Attestation Flow)", "11. Remote Attestation & Verifier Flow"),
+        ("threat_model_stride", "12. STRIDE 위협 모델링 & 보안 통제 매핑", "12. STRIDE Threat Modeling & Security Controls"),
+        ("quantum_threat_hndl", "13. HNDL 양자 도청 위협 모델 (Quantum HNDL Threat)", "13. Quantum Harvest Now, Decrypt Later (HNDL) Threat"),
+        ("pqc_hybrid_mtls", "14. PQC 하이브리드 TLS 1.3 mTLS (X25519 + ML-KEM-768)", "14. PQC Hybrid TLS 1.3 mTLS (X25519 + ML-KEM-768)"),
+        ("pqc_dual_signature", "15. PQC 듀얼 서명 검증 (RSA-3072 + ML-DSA-65)", "15. PQC Dual Signature Verification (RSA-3072 + ML-DSA-65)"),
+        ("safety_killswitch_architecture", "16. Secure World 긴급 제동 킬스위치 아키텍처 (Safety Kill-Switch)", "16. Secure World Fail-Safe Kill-Switch Architecture"),
+        ("safety_emergency_brake", "17. 긴급 제동(E-Stop) & Safe Torque-Off 시퀀스", "17. Emergency Brake (E-Stop) & Safe Torque-Off Sequence"),
+        ("ota_ab_slot_fallback", "18. A/B 듀얼 슬롯 안전 OTA & 자동 폴백", "18. A/B Dual-Slot Secure OTA & Auto-Fallback"),
+        ("ota_rpmb_anti_rollback", "19. eMMC RPMB 하드웨어 안티롤백 (Monotonic SVN)", "19. eMMC RPMB Hardware Anti-Rollback (Monotonic SVN)"),
+        ("hil_testbed_architecture", "20. 물리 하드웨어 HIL 테스트베드 아키텍처", "20. Physical Hardware HIL Testbed Architecture"),
+        ("hil_automated_recovery_sequence", "21. HIL USB 릴레이 자동 복구 및 UART 체크포인트 시퀀스", "21. HIL USB Relay Auto-Recovery & UART Checkpoint Sequence"),
+        ("redteam_misconfig_matrix", "22. Red Team 8대 보안 설정 오류 매트릭스", "22. Red Team 8-Layer Misconfiguration Matrix"),
+        ("redteam_exploit_lifecycle", "23. Red Team 익스플로잇 침투 및 차단 라이프사이클", "23. Red Team Exploit Lifecycle vs Hardened Response"),
+        ("memory_safety_exploits", "24. C/C++ 메모리 안전성 결함 & KSPP/Canary 방어", "24. C/C++ Memory Safety Exploits & KSPP/Canary Defenses"),
+        ("crypto_misuse_exploits", "25. 암호학적 오용 결함 vs AEAD 표준 방어", "25. Cryptographic Misuse Flaws vs AEAD Standards"),
+    ]
+
+    # Korean version
     diagrams_ko = os.path.join(STARLIGHT_CONTENT, "diagrams.md")
-    content_ko = """---
+    sections_ko = [
+        """---
 title: "Archify 인터랙티브 다이어그램 갤러리"
-description: "Archify로 검증 렌더링된 휴머노이드 보안 플랫폼의 시스템 아키텍처, 부팅 체인, 키 계층, 통신 프로토콜"
+description: "Archify로 검증 렌더링된 휴머노이드 보안 플랫폼의 25대 시스템 아키텍처, 부팅 체인, PQC, 기능 안전, HIL, Red Team 다이어그램"
 ---
 
-휴머노이드 보안 플랫폼의 6대 핵심 보안 아키텍처 다이어그램 명세.  
+휴머노이드 보안 플랫폼의 **25대 핵심 보안 아키텍처 및 시퀀스 다이어그램** 컬렉션.  
 각 다이어그램은 **독립형 벡터 SVG** 및 브라우저 조작이 가능한 **Archify 인터랙티브 뷰어**로 제공됨.
-
----
-
-## 1. 시스템 아키텍처 (System Architecture)
-
-[![System Architecture](/humanoid-sec-platform/diagrams/system_architecture.svg)](/humanoid-sec-platform/diagrams/system_architecture.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/system_architecture.html" title="System Architecture"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/system_architecture.html)
-
----
-
-## 2. 보안 부팅 체인 (Secure Boot Sequence)
-
-[![Secure Boot Sequence](/humanoid-sec-platform/diagrams/secure_boot_sequence.svg)](/humanoid-sec-platform/diagrams/secure_boot_sequence.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/secure_boot_sequence.html" title="Secure Boot Sequence"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/secure_boot_sequence.html)
-
----
-
-## 3. 암호 키 계층 구조 (Cryptographic Key Hierarchy)
-
-[![Key Hierarchy](/humanoid-sec-platform/diagrams/key_hierarchy.svg)](/humanoid-sec-platform/diagrams/key_hierarchy.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/key_hierarchy.html" title="Key Hierarchy"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/key_hierarchy.html)
-
----
-
-## 4. Secure World 기반 Cloud-Humanoid mTLS
-
-[![Secure mTLS Sequence](/humanoid-sec-platform/diagrams/secure_mtls_sequence.svg)](/humanoid-sec-platform/diagrams/secure_mtls_sequence.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/secure_mtls_sequence.html" title="Secure mTLS Sequence"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/secure_mtls_sequence.html)
-
----
-
-## 5. 스토리지 & 런타임 무결성 파이프라인 (EROFS + dm-verity + IMA)
-
-[![Storage Integrity Pipeline](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.svg)](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html" title="Storage Integrity Pipeline"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html)
-
----
-
-## 6. STRIDE 위협 모델링 & 보안 통제 매핑
-
-[![STRIDE Threat Model](/humanoid-sec-platform/diagrams/threat_model_stride.svg)](/humanoid-sec-platform/diagrams/threat_model_stride.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/threat_model_stride.html" title="STRIDE Threat Model"></iframe>
-</div>
-
-> 🔗 [전체 화면으로 열기](/humanoid-sec-platform/diagrams/threat_model_stride.html)
 """
+    ]
+    for stem, title_ko, _ in diagrams:
+        sections_ko.append(
+            f"""---
+
+## {title_ko}
+
+[![{title_ko}](/humanoid-sec-platform/diagrams/{stem}.svg)](/humanoid-sec-platform/diagrams/{stem}.html)
+
+> 🔗 [Archify 인터랙티브 뷰어 전체 화면 열기](/humanoid-sec-platform/diagrams/{stem}.html)
+"""
+        )
     with open(diagrams_ko, "w", encoding="utf-8") as f:
-        f.write(content_ko)
-    print(f"[+] Generated: {diagrams_ko}")
+        f.write("\n".join(sections_ko))
+    print(f"[+] Generated: {diagrams_ko} ({len(diagrams)} diagrams)")
 
     # English version
     diagrams_en = os.path.join(STARLIGHT_CONTENT_EN, "diagrams.md")
-    content_en = """---
+    sections_en = [
+        """---
 title: "Archify Interactive Diagrams Gallery"
-description: "Validated architectural diagrams for humanoid security platform: system architecture, boot chain, key hierarchy, protocols"
+description: "25 validated architectural and sequence diagrams for humanoid security platform: boot chain, key hierarchy, PQC, safety, HIL, and Red Team"
 ---
 
-Interactive and standalone vector diagrams illustrating the 6 core security pillars of the platform.  
+Complete collection of **25 core security architecture and sequence diagrams** across all platform phases.  
 Each diagram is provided as a **standalone vector SVG** and an **interactive Archify HTML explorer**.
-
----
-
-## 1. System Architecture
-
-[![System Architecture](/humanoid-sec-platform/diagrams/system_architecture.svg)](/humanoid-sec-platform/diagrams/system_architecture.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/system_architecture.html" title="System Architecture"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/system_architecture.html)
-
----
-
-## 2. Secure Boot Chain (Sequence)
-
-[![Secure Boot Sequence](/humanoid-sec-platform/diagrams/secure_boot_sequence.svg)](/humanoid-sec-platform/diagrams/secure_boot_sequence.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/secure_boot_sequence.html" title="Secure Boot Sequence"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/secure_boot_sequence.html)
-
----
-
-## 3. Cryptographic Key Hierarchy
-
-[![Key Hierarchy](/humanoid-sec-platform/diagrams/key_hierarchy.svg)](/humanoid-sec-platform/diagrams/key_hierarchy.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/key_hierarchy.html" title="Key Hierarchy"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/key_hierarchy.html)
-
----
-
-## 4. Secure World-Based Cloud-Humanoid mTLS
-
-[![Secure mTLS Sequence](/humanoid-sec-platform/diagrams/secure_mtls_sequence.svg)](/humanoid-sec-platform/diagrams/secure_mtls_sequence.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/secure_mtls_sequence.html" title="Secure mTLS Sequence"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/secure_mtls_sequence.html)
-
----
-
-## 5. Storage & Runtime Integrity Pipeline (EROFS + dm-verity + IMA)
-
-[![Storage Integrity Pipeline](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.svg)](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html" title="Storage Integrity Pipeline"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/storage_integrity_pipeline.html)
-
----
-
-## 6. STRIDE Threat Modeling & Security Controls
-
-[![STRIDE Threat Model](/humanoid-sec-platform/diagrams/threat_model_stride.svg)](/humanoid-sec-platform/diagrams/threat_model_stride.html)
-
-<div class="archify-container">
-  <iframe src="/humanoid-sec-platform/diagrams/threat_model_stride.html" title="STRIDE Threat Model"></iframe>
-</div>
-
-> 🔗 [Open Fullscreen](/humanoid-sec-platform/diagrams/threat_model_stride.html)
 """
+    ]
+    for stem, _, title_en in diagrams:
+        sections_en.append(
+            f"""---
+
+## {title_en}
+
+[![{title_en}](/humanoid-sec-platform/diagrams/{stem}.svg)](/humanoid-sec-platform/diagrams/{stem}.html)
+
+> 🔗 [Open Interactive Archify Viewer Fullscreen](/humanoid-sec-platform/diagrams/{stem}.html)
+"""
+        )
     with open(diagrams_en, "w", encoding="utf-8") as f:
-        f.write(content_en)
-    print(f"[+] Generated: {diagrams_en}")
+        f.write("\n".join(sections_en))
+    print(f"[+] Generated: {diagrams_en} ({len(diagrams)} diagrams)")
 
 def main():
     ensure_dirs()

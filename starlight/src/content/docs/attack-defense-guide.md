@@ -3,13 +3,13 @@ title: "공격 시나리오 및 다계층 방어 검증 가이드"
 description: "10대 핵심 공격 벡터별 취약 기본 상태와 하드닝 플랫폼 방어 메커니즘 심층 명세 (ATK-01~10)"
 ---
 
-> **문서 목적**: 휴머노이드 로봇 자율주행 및 물리 제어 환경에서 사이버 공격이 인명 피해 및 물리적 파괴로 이어지는 위험을 차단하기 위해, 플랫폼에 적용된 10대 보안 기능(Security Controls)의 도입 당위성을 입증하고 실제 공격 벡터에 대한 기술적 방어 메커니즘을 규명함.  
+> **문서 목적**: 휴머노이드 로봇 자율주행 및 물리 제어 환경에서 사이버 공격이 인명 피해 및 물리적 파괴로 이어지는 위험을 차단하기 위해, 플랫폼에 적용된 13대 보안 기능(Security Controls)의 도입 당위성을 입증하고 실제 공격 벡터에 대한 기술적 방어 메커니즘을 규명함.  
 > **검증 도구**: `tests/test_attack_scenarios.py` (Red/Blue Team Attack Simulation Suite)  
 > **보안 원칙**: 심층 방어 (Defense-in-Depth), 최소 권한 원칙 (Least Privilege), 비인가 변경 즉각 거부 (Fail-Secure)  
 
 ---
 
-## 1. 10대 공격-방어 매트릭스 (End-to-End Attack & Defense Matrix)
+## 1. 13대 공격-방어 매트릭스 (End-to-End Attack & Defense Matrix)
 
 | 공격 ID | 단계 (Phase) | 공격 시나리오 명칭 | STRIDE 분류 | 취약 기본 상태 (Vulnerable Baseline) | 적용된 보안 통제 (Hardened Control) | 방어 결과 (Security Outcome) |
 | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
@@ -23,6 +23,9 @@ description: "10대 핵심 공격 벡터별 취약 기본 상태와 하드닝 �
 | **ATK-08** | Phase 3 | Normal World의 TrustZone 보안 메모리 침범 및 롤백 | **Tampering / Elevation** | 비보안 OS 커널 권한으로 Secure World(TZDRAM) 접근 및 상태 되돌리기 | **ARM TrustZone 하드웨어 메모리 방화벽 + RPMB Write Counter 인증** | 하드웨어 버스 에러 발생 및 직전 카운터 상태 재사용 시 Replay 거부 |
 | **ATK-09** | Phase 5 | 런타임 실행 바이너리 변조 및 IMA xattr 서명 제거 | **Tampering** | 실행 바이너리의 무결성 검증 부재로 프로세스 변조 실행 가능 | **IMA Appraisal (`ima_policy=tcb`) + HSM ECDSA 서명 강제** | 유효한 `security.ima` 서명이 없는 바이너리 실행 시 `EACCES` 차단 |
 | **ATK-10** | Phase 6 | 관제 통신 중간자 공격(MITM) 및 허위 명령 주입 | **Spoofing / Tampering** | 비보안 또는 단방향 TLS 통신으로 허위 모션/비상정지 해제 패킷 주입 | **TLS 1.3 mTLS (상호 인증) + PFS (Perfect Forward Secrecy)** | 미인증 클라이언트/위조 서버 접속 즉각 단절 및 패킷 스니핑 복독 불가 |
+| **ATK-11** | Phase 9 | HNDL 양자 도청 및 고전 암호 해독 위협 | **Information Disclosure / Tampering** | 고전 RSA/ECDH 단독 통신은 미래 양자 컴퓨터(Shor 알고리즘)로 사후 복호화 가능 | **NIST FIPS 203 (ML-KEM-768) 하이브리드 TLS + FIPS 204 (ML-DSA-65) 듀얼 서명** | 양자 내성 하이브리드 세션 키 도출 및 위조 양자 서명 즉각 거절 |
+| **ATK-12** | Phase 10 | 커널 장악 시 액추에이터 폭주 및 비상 정지 무력화 | **Denial of Service / Elevation** | Linux sysfs GPIO 릴레이를 루트킷이 강제 고정하여 물리 모터 폭주 유발 | **OP-TEE Secure World 전용 GPIO 릴레이 + Watchdog FIQ (STO < 50ms)** | Normal World 접근 하드웨어 차단 및 하트비트 만료/서명 E-Stop 즉시 전원 차단 |
+| **ATK-13** | Phase 11 | 취약 구버전 펌웨어 다운그레이드 및 손상 슬롯 부팅 루프 | **Tampering / Denial of Service** | 과거 취약점이 있는 정상 서명 구버전 주입 또는 OTA 전원 차단 시 벽돌화 | **A/B 듀얼 슬롯 3-Strike 자동 폴백 + eMMC RPMB 모노토닉 SVN 카운터** | `SVN < Hardware` 패키지 즉시 거부 및 3회 부팅 실패 시 직전 정상 슬롯 복구 |
 
 ---
 
@@ -133,13 +136,44 @@ description: "10대 핵심 공격 벡터별 취약 기본 상태와 하드닝 �
 
 ---
 
+### [ATK-11] HNDL(Harvest Now, Decrypt Later) 양자 도청 및 위조 서명 (Post-Quantum Cryptography)
+- **공격 벡터**: 공격자가 현재의 로봇-클라우드 암호화 트래픽을 대량 수집해 둔 뒤 향후 대규모 양자 컴퓨터(Shor 알고리즘)로 복호화하거나, 고전 서명 체계가 붕괴된 시점에 위조 펌웨어/루트해시를 주입.
+- **취약 환경 결과**: X25519 또는 RSA-3072 단독 구성은 양자 해독 공격에 취약하여 장기 기밀성 및 무결성 상실.
+- **방어 메커니즘**:
+  - NIST FIPS 203 (`ML-KEM-768`) + X25519 하이브리드 키 교환을 적용하여 양자 내성 세션 키 생성.
+  - NIST FIPS 204 (`ML-DSA-65`) + RSA-3072 듀얼 서명을 강제하여 어느 한쪽이라도 검증 실패 시 즉시 거절.
+- **검증 코드**: `test_atk11_quantum_cryptanalysis_and_hndl_defense`
+
+---
+
+### [ATK-12] 커널 장악 기반 액추에이터 폭주 및 비상 정지 무력화 (TEE Safety Kill-Switch)
+- **공격 벡터**: Linux 커널 링 0을 장악한 공격자가 모터 제어기를 폭주시키고, 소프트웨어 비상 정지 데몬을 종료하거나 Linux sysfs GPIO 릴레이를 강제 활성화(HIGH)하여 원격 정지를 무력화.
+- **취약 환경 결과**: Normal World 커널이 물리 전원 차단 권한을 공유하는 구조에서는 인명 상해 및 물리적 파괴를 막을 수 없음.
+- **방어 메커니즘**:
+  - 모터 인버터 전원 차단 릴레이를 ARM TrustZone OP-TEE 전용 Secure GPIO로 물리 격리(Linux 페이지 테이블 비매핑).
+  - Secure World Watchdog FIQ 만료 또는 클라우드 서명 E-Stop 명령 수신 시 50ms 이내 하드웨어 Safe Torque-Off(STO) 즉시 수행.
+- **검증 코드**: `test_atk12_actuator_hijack_and_tee_killswitch_defense`
+
+---
+
+### [ATK-13] 구버전 펌웨어 다운그레이드 및 손상 슬롯 부팅 루프 (A/B OTA & RPMB Anti-Rollback)
+- **공격 벡터**: 공격자가 과거 치명적 CVE가 포함된 정상 제조사 서명 구버전 펌웨어(v1.0)를 재주입하거나, OTA 업데이트 중 전원 차단/이미지 손상을 유발하여 현장 로봇을 벽돌화(Bricking).
+- **취약 환경 결과**: 서명 검증만 수행하면 구버전 다운그레이드가 통과되며, 단일 파티션 구조는 업데이트 실패 시 영구 부팅 불능 상태 진입.
+- **방어 메커니즘**:
+  - OP-TEE eMMC RPMB 하드웨어 단조 카운터(SVN)를 대조하여 `SVN_candidate < SVN_hardware` 패키지를 즉시 거부(`ROLLBACK_DETECTED`).
+  - A/B 듀얼 슬롯 상태 머신이 신규 슬롯의 3회 부팅 실패를 감지하면 자동으로 직전 검증 완료 슬롯으로 무중단 폴백.
+- **검증 코드**: `test_atk13_firmware_downgrade_and_ab_fallback_defense`
+
+---
+
 ## 3. 자동화 공격 시뮬레이션 실행 및 결과 확인
 
-전체 10대 공격 시나리오는 통합 단위 테스트 프레임워크를 통해 일괄 검증 가능함:
+전체 13대 공격 시나리오는 통합 단위 테스트 프레임워크 또는 `./humanoid.sh attack` 명령으로 일괄 검증 가능함:
 
 ```bash
-# 컨테이너 또는 로컬 환경에서 10대 공격-방어 테스트 실행
+# 컨테이너 또는 로컬 환경에서 13대 공격-방어 테스트 실행
 python3 -m unittest tests/test_attack_scenarios.py -v
+./humanoid.sh attack
 ```
 
 ### 정상 실행 결과 기준 (Expected Passing Output):
@@ -154,9 +188,12 @@ test_atk07_kernel_hardening_kspp_attack_surface ... ok
 test_atk08_trustzone_memory_isolation_and_rpmb_rollback ... ok
 test_atk09_ima_appraisal_bypass_and_stripped_xattr ... ok
 test_atk10_mitm_network_spoofing_and_pfs_defense ... ok
+test_atk11_quantum_cryptanalysis_and_hndl_defense ... ok
+test_atk12_actuator_hijack_and_tee_killswitch_defense ... ok
+test_atk13_firmware_downgrade_and_ab_fallback_defense ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 12.450s
+Ran 13 tests in 15.200s
 
 OK
 ```
